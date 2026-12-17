@@ -97,7 +97,7 @@ export default function AuditTrailPage() {
           </thead>
           <tbody>
             {events.map((ev) => (
-              <tr key={ev.id} className="hover:bg-surface-2">
+              <tr key={`${ev.requestId}-${ev.id}`} className="hover:bg-surface-2">
                 <Td className="whitespace-nowrap text-xs text-muted">{formatIso(ev.at)}</Td>
                 <Td>
                   <Link href={`/requests/${ev.requestId}`} className="font-semibold text-accent hover:underline">

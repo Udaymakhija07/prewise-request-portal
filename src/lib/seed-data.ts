@@ -42,7 +42,7 @@ function buildEvent(
   partial: Omit<AuditEvent, 'id' | 'seq' | 'prevHash' | 'hash'>,
 ): AuditEvent {
   const base: Omit<AuditEvent, 'hash'> = {
-    id: `evt-seed-${seq}`,
+    id: `evt-seed-${partial.requestId}-${seq}`,
     seq,
     prevHash,
     ...partial,
