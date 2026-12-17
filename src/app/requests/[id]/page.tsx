@@ -1,12 +1,26 @@
 'use client';
 
-import { ArrowLeft, Ban, CheckCircle2, Pencil, Send, ShieldCheck, Sparkles, XCircle } from 'lucide-react';
+import {
+  ArrowLeft,
+  Ban,
+  CheckCircle2,
+  ListChecks,
+  Lock,
+  MessageSquare,
+  Pencil,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { confettiBurst } from '@/components/celebrate';
 import { usePortal } from '@/components/portal-context';
 import { formatIso, formatUsd, PriorityBadge, RoleBadge, StatusBadge, WorkflowStepper } from '@/components/status-ui';
-import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
+import { Alert, Badge, Button, Card, cx, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
 import { CATEGORIES, PRIORITIES, type Category, type Priority, type WorkflowRequest } from '@/lib/types';
 import type { TargetTransitionStatus } from '@/lib/workflow';
 
@@ -29,6 +43,9 @@ export default function RequestDetailPage() {
 
   const [remarks, setRemarks] = useState('');
   const [acting, setActing] = useState<TargetTransitionStatus | null>(null);
+  const [newCheck, setNewCheck] = useState('');
+  const [newComment, setNewComment] = useState('');
+  const [busySubAction, setBusySubAction] = useState(false);
 
   const [editing, setEditing] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
@@ -77,7 +94,7 @@ export default function RequestDetailPage() {
     void load();
   }, [load, dataVersion]);
 
-  async function handleTransition(targetStatus: TargetTransitionStatus) {
+  async function handleTransition(targetStatus: TargetTransitionStatus, clientX?: number, clientY?: number) {
     setErr(null);
     setActing(targetStatus);
     try {
@@ -89,6 +106,9 @@ export default function RequestDetailPage() {
       const json = (await res.json()) as { request?: WorkflowRequest; error?: { message: string } };
       if (!res.ok || !json.request) throw new Error(json.error?.message ?? 'Transition rejected by backend.');
       setRemarks('');
+      if (targetStatus === 'Approved' || targetStatus === 'Submitted') {
+        confettiBurst(clientX, clientY);
+      }
       notify(`Request moved to ${targetStatus}.`, 'ok');
       bumpData();
       await load();
@@ -133,6 +153,51 @@ export default function RequestDetailPage() {
     }
   }
 
+  async function handleChecklist(method: 'POST' | 'PATCH' | 'DELETE', payload: Record<string, unknown>) {
+    setErr(null);
+    setBusySubAction(true);
+    try {
+      const res = await fetch(`/api/requests/${id}/checklist`, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as { error?: { message: string } };
+      if (!res.ok) throw new Error(json.error?.message ?? 'Checklist update failed.');
+      if (method === 'POST') setNewCheck('');
+      bumpData();
+      await load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Checklist action failed.');
+    } finally {
+      setBusySubAction(false);
+    }
+  }
+
+  async function handleAddComment(e: FormEvent) {
+    e.preventDefault();
+    if (newComment.trim().length < 2) return;
+    setErr(null);
+    setBusySubAction(true);
+    try {
+      const res = await fetch(`/api/requests/${id}/comments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: newComment.trim() }),
+      });
+      const json = (await res.json()) as { error?: { message: string } };
+      if (!res.ok) throw new Error(json.error?.message ?? 'Failed to add comment.');
+      setNewComment('');
+      notify('Comment added to request log.', 'ok');
+      bumpData();
+      await load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Unable to post comment.');
+    } finally {
+      setBusySubAction(false);
+    }
+  }
+
   if (loading && !request) return <Spinner label="Loading request details…" />;
   if (err && !request) {
     return (
@@ -147,6 +212,9 @@ export default function RequestDetailPage() {
   if (!request) return null;
 
   const isTerminal = request.status === 'Approved' || request.status === 'Rejected' || request.status === 'Cancelled';
+  const checklistTotal = request.checklist.length;
+  const checklistDone = request.checklist.filter((c) => c.done).length;
+  const checklistPct = checklistTotal ? Math.round((checklistDone / checklistTotal) * 100) : 0;
 
   return (
     <div className="space-y-5">
@@ -247,7 +315,7 @@ export default function RequestDetailPage() {
                       variant={isApprove ? 'ok' : isReject ? 'danger' : isCancel ? 'secondary' : 'primary'}
                       loading={acting === t.targetStatus}
                       disabled={disabled}
-                      onClick={() => void handleTransition(t.targetStatus)}
+                      onClick={(e) => void handleTransition(t.targetStatus, e.clientX, e.clientY)}
                     >
                       {t.targetStatus === 'Submitted' && <Send className="size-4" />}
                       {isApprove && <CheckCircle2 className="size-4" />}
@@ -264,8 +332,8 @@ export default function RequestDetailPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left 2 cols: Description / Inline Edit + Audit Trail */}
         <div className="space-y-5 lg:col-span-2">
+          {/* Request Spec / Inline Edit */}
           <Card>
             {editing ? (
               <div className="space-y-4">
@@ -368,6 +436,121 @@ export default function RequestDetailPage() {
             )}
           </Card>
 
+          {/* Readiness Checklist Card (inspired by BBRD Work Checklists) */}
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ListChecks className="size-4 text-primary" />
+                <h2 className="text-base font-bold text-ink">Readiness Checklist</h2>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-muted">
+                {request.status !== 'Draft' && (
+                  <Badge tone="neutral">
+                    <Lock className="size-3" /> Locked
+                  </Badge>
+                )}
+                <span className="font-semibold text-ink">
+                  {checklistDone} / {checklistTotal} ({checklistPct}%)
+                </span>
+              </div>
+            </div>
+            {checklistTotal > 0 && (
+              <div className="mb-3 h-2 overflow-hidden rounded-full bg-surface-2">
+                <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${checklistPct}%` }} />
+              </div>
+            )}
+            {checklistTotal === 0 ? (
+              <p className="text-xs text-muted">
+                {canEdit ? 'Add verification items below before submitting this draft.' : 'No checklist items attached.'}
+              </p>
+            ) : (
+              <ul className="space-y-1.5">
+                {request.checklist.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2.5 rounded-lg border border-line/70 px-3 py-2 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={item.done}
+                      disabled={!canEdit || busySubAction}
+                      onChange={(e) => void handleChecklist('PATCH', { itemId: item.id, done: e.target.checked })}
+                      className="size-4 cursor-pointer accent-primary disabled:cursor-not-allowed"
+                    />
+                    <span className={cx('flex-1', item.done && 'text-muted line-through')}>{item.label}</span>
+                    {item.doneByName && (
+                      <span className="hidden text-[11px] text-muted sm:inline">by {item.doneByName}</span>
+                    )}
+                    {canEdit && (
+                      <button
+                        type="button"
+                        aria-label={`Remove ${item.label}`}
+                        disabled={busySubAction}
+                        onClick={() => void handleChecklist('DELETE', { itemId: item.id })}
+                        className="cursor-pointer rounded p-1 text-muted hover:bg-danger-soft hover:text-danger"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canEdit && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (newCheck.trim().length >= 2) void handleChecklist('POST', { label: newCheck.trim() });
+                }}
+                className="mt-3 flex gap-2"
+              >
+                <Input
+                  placeholder="Add readiness item (e.g., Security team reviewed)…"
+                  value={newCheck}
+                  onChange={(e) => setNewCheck(e.target.value)}
+                />
+                <Button type="submit" variant="secondary" size="sm" disabled={newCheck.trim().length < 2 || busySubAction}>
+                  Add
+                </Button>
+              </form>
+            )}
+          </Card>
+
+          {/* Discussion Comments */}
+          <Card>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <MessageSquare className="size-4 text-primary" />
+                <h2 className="text-base font-bold text-ink">Discussion & Review Notes ({request.comments.length})</h2>
+              </div>
+            </div>
+            {request.comments.length === 0 ? (
+              <p className="text-xs text-muted">No discussion notes yet. Creators and Reviewers can collaborate here.</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {request.comments.map((c) => (
+                  <li key={c.id} className="rounded-lg border border-line bg-surface-2/50 p-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-ink">{c.authorName}</span>
+                        <RoleBadge role={c.authorRole} />
+                      </div>
+                      <span className="text-muted">{formatIso(c.at)}</span>
+                    </div>
+                    <p className="mt-1.5 text-ink">{c.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form onSubmit={(e) => void handleAddComment(e)} className="mt-3 flex gap-2">
+              <Input
+                placeholder={`Comment as ${actor?.name ?? 'User'} (${actor?.role ?? ''})…`}
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+              />
+              <Button type="submit" variant="secondary" size="sm" disabled={newComment.trim().length < 2 || busySubAction}>
+                Post
+              </Button>
+            </form>
+          </Card>
+
           {/* Tamper-evident Audit Timeline */}
           <Card>
             <div className="mb-4 flex items-center justify-between gap-2">
@@ -379,7 +562,7 @@ export default function RequestDetailPage() {
             </div>
             <ol className="space-y-3">
               {request.events.map((ev) => (
-                <li key={ev.id} className="rounded-lg border border-line bg-surface-2/60 p-3 text-xs">
+                <li key={`${request.id}-${ev.id}`} className="rounded-lg border border-line bg-surface-2/60 p-3 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Badge tone="neutral">#{ev.seq}</Badge>
