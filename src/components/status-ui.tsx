@@ -1,40 +1,99 @@
 'use client';
 
-import { Ban, CheckCircle2, Clock, FileEdit, XCircle } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import type { Priority, RequestStatus, Role } from '@/lib/types';
 import { Badge, cx, type Tone } from './ui';
 
-const STATUS_META: Record<RequestStatus, { tone: Tone; icon: typeof FileEdit }> = {
-  Draft: { tone: 'neutral', icon: FileEdit },
-  Submitted: { tone: 'gold', icon: Clock },
-  Approved: { tone: 'ok', icon: CheckCircle2 },
-  Rejected: { tone: 'danger', icon: XCircle },
-  Cancelled: { tone: 'neutral', icon: Ban },
+const STATUS_DOT: Record<RequestStatus, { tone: Tone; dot: string }> = {
+  Draft: { tone: 'neutral', dot: 'bg-muted' },
+  Submitted: { tone: 'gold', dot: 'bg-gold' },
+  Approved: { tone: 'ok', dot: 'bg-ok' },
+  Rejected: { tone: 'danger', dot: 'bg-danger' },
+  Cancelled: { tone: 'neutral', dot: 'bg-muted/60' },
 };
 
-const PRIORITY_TONE: Record<Priority, Tone> = {
-  Low: 'neutral',
-  Medium: 'accent',
-  High: 'warn',
-  Critical: 'danger',
+const PRIORITY_STYLE: Record<Priority, { tone: Tone; dot: string }> = {
+  Low: { tone: 'neutral', dot: 'bg-muted' },
+  Medium: { tone: 'accent', dot: 'bg-accent' },
+  High: { tone: 'warn', dot: 'bg-gold' },
+  Critical: { tone: 'danger', dot: 'bg-danger' },
 };
 
 export function StatusBadge({ status }: { status: RequestStatus }) {
-  const { tone, icon: Icon } = STATUS_META[status];
+  const meta = STATUS_DOT[status];
   return (
-    <Badge tone={tone}>
-      <Icon className="size-3" />
+    <Badge tone={meta.tone}>
+      <span className={cx('size-1.5 rounded-full', meta.dot)} />
       {status}
     </Badge>
   );
 }
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
-  return <Badge tone={PRIORITY_TONE[priority]}>{priority}</Badge>;
+  const meta = PRIORITY_STYLE[priority];
+  return (
+    <Badge tone={meta.tone}>
+      <span className={cx('size-1.5 rounded-full', meta.dot)} />
+      {priority}
+    </Badge>
+  );
 }
 
 export function RoleBadge({ role }: { role: Role }) {
   return <Badge tone={role === 'Reviewer' ? 'gold' : 'accent'}>{role}</Badge>;
+}
+
+const AVATAR_PALETTE = [
+  'bg-primary text-white',
+  'bg-ok text-white',
+  'bg-gold text-white',
+  'bg-accent text-white',
+];
+
+export function Avatar({ name, size = 'sm' }: { name: string; size?: 'xs' | 'sm' | 'md' }) {
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() ?? '')
+    .join('');
+  const hash = name.split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  const bg = AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
+  const sz = size === 'xs' ? 'size-5 text-[9px]' : size === 'md' ? 'size-8 text-xs' : 'size-6 text-[10px]';
+  return (
+    <span
+      title={name}
+      className={cx('inline-flex shrink-0 items-center justify-center rounded-full font-bold tracking-tight', bg, sz)}
+    >
+      {initials || '?'}
+    </span>
+  );
+}
+
+export function DueBadge({ dueDate, status }: { dueDate: string | null; status: RequestStatus }) {
+  if (!dueDate) return null;
+  const terminal = status === 'Approved' || status === 'Rejected' || status === 'Cancelled';
+  const diffDays = Math.ceil((Date.parse(`${dueDate}T23:59:59Z`) - Date.now()) / 86_400_000);
+  if (terminal) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+        <CalendarClock className="size-3" /> {dueDate}
+      </span>
+    );
+  }
+  const urgent = diffDays <= 2;
+  const overdue = diffDays < 0;
+  return (
+    <span
+      className={cx(
+        'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium',
+        overdue ? 'bg-danger-soft text-danger' : urgent ? 'bg-warn-soft text-warn' : 'bg-surface-2 text-muted',
+      )}
+    >
+      <CalendarClock className="size-3" />
+      {overdue ? `Overdue ${Math.abs(diffDays)}d` : diffDays === 0 ? 'Due today' : `${diffDays}d left`}
+    </span>
+  );
 }
 
 export function WorkflowStepper({ status }: { status: RequestStatus }) {
@@ -59,15 +118,29 @@ export function WorkflowStepper({ status }: { status: RequestStatus }) {
         <div
           key={s.label}
           className={cx(
-            'rounded-lg border px-3 py-2 text-xs font-semibold transition',
-            s.active && s.tone === 'ok' && 'border-ok bg-ok-soft text-ok',
-            s.active && s.tone === 'danger' && 'border-danger bg-danger-soft text-danger',
+            'flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition',
+            s.active && s.tone === 'ok' && 'border-ok/40 bg-ok-soft text-ok',
+            s.active && s.tone === 'danger' && 'border-danger/40 bg-danger-soft text-danger',
             s.active && s.tone === 'neutral' && 'border-line bg-surface-2 text-muted',
-            s.active && s.tone === 'primary' && 'border-gold bg-gold-soft text-gold-ink',
-            !s.active && s.done && 'border-ok/40 bg-ok-soft/60 text-ok',
+            s.active && s.tone === 'primary' && 'border-gold/50 bg-gold-soft text-gold-ink',
+            !s.active && s.done && 'border-ok/30 bg-ok-soft/60 text-ok',
             !s.active && !s.done && 'border-line bg-surface text-muted',
           )}
         >
+          <span
+            className={cx(
+              'size-2 rounded-full',
+              s.active && s.tone === 'ok'
+                ? 'bg-ok'
+                : s.active && s.tone === 'danger'
+                  ? 'bg-danger'
+                  : s.active && s.tone === 'primary'
+                    ? 'bg-gold'
+                    : s.done
+                      ? 'bg-ok'
+                      : 'bg-line',
+            )}
+          />
           {s.label}
         </div>
       ))}
@@ -84,6 +157,18 @@ export function formatIso(iso: string | null): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+export function relativeTime(iso: string | null): string {
+  if (!iso) return '—';
+  const diffSec = Math.round((Date.now() - Date.parse(iso)) / 1000);
+  if (diffSec < 60) return 'just now';
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
 }
 
 export function formatUsd(amount: number | null): string {

@@ -1,17 +1,30 @@
 import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import { AppShell } from '@/components/app-shell';
 import { PortalProvider } from '@/components/portal-context';
 import './globals.css';
 
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'Prewise Flow · Request & Approval Governance Portal',
+  title: 'Prewise Flow · Request Governance & Approval Portal',
   description:
-    'Controlled request workflow system with RBAC, centralized state machine, Zod validation, structured LLM intake extraction, and tamper-evident audit logging.',
+    'Enterprise request workflow platform with backend-enforced state transitions, RBAC, Zod validation, structured LLM intake extraction, and SHA-256 audit ledger.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="antialiased">
         <PortalProvider>
           <AppShell>{children}</AppShell>
