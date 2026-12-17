@@ -1,31 +1,33 @@
 'use client';
 
 import {
+  Activity,
   ArrowRight,
-  ChartNoAxesCombined,
   CheckCircle2,
-  ClipboardList,
+  Clock,
+  Download,
+  FileEdit,
   FilePlus2,
   Gauge,
   ShieldCheck,
-  Sparkles,
-  UserCheck,
-  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePortal } from '@/components/portal-context';
-import { formatIso, formatUsd, PriorityBadge, RoleBadge, StatusBadge } from '@/components/status-ui';
-import { Alert, Badge, Button, Card, cx, Empty, PageHeader, Spinner, Table, Td, Th } from '@/components/ui';
-import { CATEGORIES, REQUEST_STATUSES, type DashboardMetrics, type WorkflowRequest } from '@/lib/types';
+import { RequestQuickDrawer } from '@/components/request-drawer';
+import { Avatar, DueBadge, formatUsd, PriorityBadge, relativeTime, StatusBadge } from '@/components/status-ui';
+import { Alert, Button, Card, Empty, PageHeader, Spinner, StatCard, Table, Td, Th } from '@/components/ui';
+import { CATEGORIES, REQUEST_STATUSES, type AuditEvent, type DashboardMetrics, type WorkflowRequest } from '@/lib/types';
+
+type FeedEvent = AuditEvent & { requestCode: string; requestTitle: string };
 
 export default function DashboardPage() {
-  const { actor, classicMode, dataVersion } = usePortal();
+  const { actor, dataVersion } = usePortal();
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [drawerId, setDrawerId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -56,35 +58,39 @@ export default function DashboardPage() {
     };
   }, [dataVersion]);
 
-  if (loading && !metrics) return <Spinner label="Loading governance dashboard…" />;
+  if (loading && !metrics) return <Spinner label="Loading workspace…" />;
   if (err) return <Alert title="Unable to load dashboard">{err}</Alert>;
   if (!metrics || !actor) return null;
 
   const isReviewer = actor.role === 'Reviewer';
-  const myDrafts = requests.filter((r) => r.createdBy === actor.id && r.status === 'Draft');
-  const mySubmitted = requests.filter((r) => r.createdBy === actor.id && r.status === 'Submitted');
   const actionQueue = isReviewer
     ? requests.filter((r) => r.status === 'Submitted')
     : requests.filter((r) => r.createdBy === actor.id && (r.status === 'Draft' || r.status === 'Submitted'));
 
+  const recentFeed: FeedEvent[] = requests
+    .flatMap((r) => r.events.map((ev) => ({ ...ev, requestCode: r.code, requestTitle: r.title })))
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 6);
+
   const maxCat = Math.max(1, ...CATEGORIES.map((c) => metrics.byCategory[c]));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <PageHeader
-        title={`Welcome, ${actor.name}`}
+        title={`Good day, ${actor.name.split(' ')[0]}`}
         description={`${actor.designation} · ${actor.department}`}
         actions={
           <>
-            <Link href="/analytics">
-              <Button variant="secondary" size="sm">
-                <ChartNoAxesCombined className="size-4" /> MIS Analytics
-              </Button>
-            </Link>
+            <a
+              href="/api/analytics?format=csv"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink transition hover:bg-surface-2"
+            >
+              <Download className="size-3.5" /> Export CSV
+            </a>
             {actor.role === 'Creator' && (
               <Link href="/requests/new">
                 <Button size="sm">
-                  <FilePlus2 className="size-4" /> Raise Request
+                  <FilePlus2 className="size-4" /> New Request
                 </Button>
               </Link>
             )}
@@ -92,162 +98,40 @@ export default function DashboardPage() {
         }
       />
 
-      {/* Governance Banner (inspired by BBRD OccasionBanner) */}
-      {!classicMode && !bannerDismissed && (
-        <div className="occasion-banner flex items-start justify-between gap-3 rounded-lg border border-gold/40 bg-gold-soft/50 px-4 py-3 text-sm">
-          <div className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-gold" />
-            <div>
-              <span className="font-bold text-ink">Q4 Governance & Controlled Workflow Active</span>
-              <p className="mt-0.5 text-xs text-muted">
-                All transitions are backend-enforced via a centralized state machine, Zod schemas, and SHA-256 hash chaining. Switch personas in the header to test Creator vs Reviewer permissions.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Dismiss banner"
-            onClick={() => setBannerDismissed(true)}
-            className="cursor-pointer rounded p-1 text-muted hover:bg-surface"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-      )}
-
-      {/* BBRD-style 3-column Top Overview Grid */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        {/* Card 1: Approval Governance Metric */}
-        <Card>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-              <Gauge className="size-4" /> Approval Throughput
-            </h2>
-            <Link href="/analytics" className="text-xs font-semibold text-accent hover:underline">
-              MIS View
-            </Link>
-          </div>
-          <div className="flex items-baseline gap-3">
-            <span className="text-4xl font-bold tabular-nums text-primary">
-              {metrics.approvalRatePct !== null ? `${metrics.approvalRatePct}%` : '—'}
-            </span>
-            <Badge tone={metrics.approvalRatePct && metrics.approvalRatePct >= 50 ? 'ok' : 'gold'}>
-              {metrics.byStatus.Approved} Approved / {metrics.byStatus.Approved + metrics.byStatus.Rejected} Decided
-            </Badge>
-          </div>
-          <p className="mt-3 text-xs text-muted">
-            {metrics.avgTurnaroundHours !== null
-              ? `Average Reviewer turnaround time: ${metrics.avgTurnaroundHours} hours`
-              : 'No decided requests yet'}
-          </p>
-          <div className="mt-2 border-t border-line pt-2 text-xs text-muted">
-            Estimated tracked value: <strong className="text-ink">{formatUsd(metrics.totalEstimatedCostUsd)}</strong>
-          </div>
-        </Card>
-
-        {/* Card 2: Role Action Summary */}
-        <Card>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-              <ClipboardList className="size-4" /> {isReviewer ? 'Review Readiness' : 'My Submission Readiness'}
-            </h2>
-            <Link href="/requests" className="text-xs font-semibold text-accent hover:underline">
-              Open List
-            </Link>
-          </div>
-          {isReviewer ? (
-            <div className="space-y-2">
-              <div className="text-3xl font-bold tabular-nums text-gold-ink">{metrics.byStatus.Submitted}</div>
-              <p className="text-xs text-muted">
-                {metrics.byStatus.Submitted === 0
-                  ? 'All submitted requests have been reviewed.'
-                  : 'Submitted request(s) waiting for Reviewer Approve or Reject decision.'}
-              </p>
-              <Link href="/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-                Review queue <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-4">
-                <div>
-                  <div className="text-3xl font-bold tabular-nums text-primary">{myDrafts.length}</div>
-                  <div className="text-xs text-muted">Drafts</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold tabular-nums text-gold-ink">{mySubmitted.length}</div>
-                  <div className="text-xs text-muted">Submitted</div>
-                </div>
-              </div>
-              <p className="text-xs text-muted">Use AI Intake to draft requests quickly from emails or notes.</p>
-            </div>
-          )}
-        </Card>
-
-        {/* Card 3: Persona Profile (BBRD Profile Card style) */}
-        <Card>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-              <UserCheck className="size-4" /> Active Profile
-            </h2>
-            <RoleBadge role={actor.role} />
-          </div>
-          <dl className="space-y-2 text-xs">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">User ID</dt>
-              <dd className="font-mono font-semibold text-ink">{actor.id}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Email</dt>
-              <dd className="truncate text-ink">{actor.email}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Department</dt>
-              <dd className="text-right text-ink">{actor.department}</dd>
-            </div>
-            <div className="flex justify-between gap-4 border-t border-line pt-2">
-              <dt className="text-muted">Audit Integrity</dt>
-              <dd className="inline-flex items-center gap-1 font-semibold text-ok">
-                <CheckCircle2 className="size-3.5" />
-                {metrics.auditIntegrity.valid ? 'Verified' : 'Alert'}
-              </dd>
-            </div>
-          </dl>
-        </Card>
-
-        {/* Full-width "Waiting on you / Lifecycle Breakdown" Stat Tiles (BBRD style) */}
-        <Card className="lg:col-span-3">
-          <h2 className="mb-3 text-sm font-bold text-primary">Workflow Status Overview</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {REQUEST_STATUSES.map((st) => {
-              const val = metrics.byStatus[st];
-              const toneStyle =
-                st === 'Submitted' && val > 0
-                  ? 'border-gold/50 bg-gold-soft/40'
-                  : st === 'Approved'
-                    ? 'border-ok/30 bg-ok-soft/30'
-                    : st === 'Rejected' && val > 0
-                      ? 'border-danger/30 bg-danger-soft/30'
-                      : 'border-line bg-surface-2/60';
-              return (
-                <Link key={st} href="/requests" className={cx('rounded-lg border p-3 transition hover:border-primary', toneStyle)}>
-                  <div className="flex items-center justify-between gap-2">
-                    <StatusBadge status={st} />
-                    <ArrowRight className="size-3.5 text-muted" />
-                  </div>
-                  <div className="mt-2 text-2xl font-bold tabular-nums text-ink">{val}</div>
-                  <div className="text-[11px] text-muted">
-                    {metrics.total ? `${Math.round((val / metrics.total) * 100)}% of total` : '0%'}
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </Card>
+      {/* 4 Precision KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Total Requests"
+          value={metrics.total}
+          sub={`${metrics.byStatus.Draft} draft · ${metrics.byStatus.Cancelled} cancelled`}
+          tone="accent"
+          icon={<FileEdit className="size-4" />}
+        />
+        <StatCard
+          label="Awaiting Review"
+          value={metrics.byStatus.Submitted}
+          sub={isReviewer ? 'Ready for your decision' : 'In Reviewer queue'}
+          tone="gold"
+          icon={<Clock className="size-4" />}
+        />
+        <StatCard
+          label="Approval Rate"
+          value={metrics.approvalRatePct !== null ? `${metrics.approvalRatePct}%` : '—'}
+          sub={`${metrics.byStatus.Approved} approved · ${metrics.byStatus.Rejected} rejected`}
+          tone="ok"
+          icon={<CheckCircle2 className="size-4" />}
+        />
+        <StatCard
+          label="Avg Turnaround"
+          value={metrics.avgTurnaroundHours !== null ? `${metrics.avgTurnaroundHours}h` : '—'}
+          sub={`Budget tracked: ${formatUsd(metrics.totalEstimatedCostUsd)}`}
+          tone="neutral"
+          icon={<Gauge className="size-4" />}
+        />
       </div>
 
-      {/* Action Queue + Category Breakdown */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      {/* Main Split: Role Queue + Live Activity Stream */}
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -255,21 +139,19 @@ export default function DashboardPage() {
                 {isReviewer ? 'Pending Review Queue' : 'My Active Requests'}
               </h2>
               <p className="text-xs text-muted">
-                {isReviewer
-                  ? 'Submitted requests awaiting Reviewer Approve / Reject decision.'
-                  : 'Your Draft and Submitted requests. Click any row to edit, manage checklist, submit, or cancel.'}
+                Click any item to inspect specifications and execute transitions in the slide-over drawer.
               </p>
             </div>
             <Link href="/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
-              All Requests <ArrowRight className="size-3.5" />
+              Board &amp; List <ArrowRight className="size-3.5" />
             </Link>
           </div>
 
           {actionQueue.length === 0 ? (
             <Empty title={isReviewer ? 'Review queue is clear' : 'No active drafts or submissions'}>
               {isReviewer
-                ? 'Switch to a Creator persona in the header to raise and submit a new request.'
-                : 'Use "Raise Request" to draft a request manually or with the AI extractor.'}
+                ? 'Switch to a Creator persona in the top-right to submit a new request.'
+                : 'Click "New Request" to create a structured draft or extract one from raw notes.'}
             </Empty>
           ) : (
             <Table>
@@ -278,19 +160,24 @@ export default function DashboardPage() {
                   <Th>Request</Th>
                   <Th>Priority</Th>
                   <Th>Status</Th>
-                  <Th className="hidden sm:table-cell">Updated</Th>
+                  <Th className="hidden sm:table-cell">Due</Th>
+                  <Th className="hidden md:table-cell">Updated</Th>
                 </tr>
               </thead>
               <tbody>
-                {actionQueue.slice(0, 6).map((r) => (
-                  <tr key={r.id} className="hover:bg-surface-2">
+                {actionQueue.map((r) => (
+                  <tr
+                    key={r.id}
+                    onClick={() => setDrawerId(r.id)}
+                    className="cursor-pointer transition hover:bg-surface-2/70"
+                  >
                     <Td>
-                      <Link href={`/requests/${r.id}`} className="block font-semibold text-ink hover:text-accent hover:underline">
-                        {r.title}
-                      </Link>
-                      <span className="font-mono text-xs text-muted">
-                        {r.code} · {r.createdByName}
-                      </span>
+                      <div className="font-semibold text-ink">{r.title}</div>
+                      <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-muted">
+                        <span>{r.code}</span>
+                        <span>·</span>
+                        <span>{r.createdByName}</span>
+                      </div>
                     </Td>
                     <Td>
                       <PriorityBadge priority={r.priority} />
@@ -298,7 +185,10 @@ export default function DashboardPage() {
                     <Td>
                       <StatusBadge status={r.status} />
                     </Td>
-                    <Td className="hidden text-xs text-muted sm:table-cell">{formatIso(r.updatedAt)}</Td>
+                    <Td className="hidden sm:table-cell">
+                      <DueBadge dueDate={r.dueDate} status={r.status} />
+                    </Td>
+                    <Td className="hidden text-xs text-muted md:table-cell">{relativeTime(r.updatedAt)}</Td>
                   </tr>
                 ))}
               </tbody>
@@ -306,51 +196,116 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <div className="space-y-4">
-          <Card>
-            <h2 className="mb-3 text-base font-bold text-ink">Distribution by Category</h2>
-            <div className="space-y-2.5">
-              {CATEGORIES.map((cat) => {
-                const count = metrics.byCategory[cat];
-                const pct = Math.round((count / maxCat) * 100);
-                return (
-                  <div key={cat} className="text-xs">
-                    <div className="mb-1 flex justify-between">
-                      <span className="text-muted">{cat}</span>
-                      <span className="font-semibold text-ink">{count}</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                      <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-                    </div>
+        {/* Live Transition Activity Stream */}
+        <Card>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="inline-flex items-center gap-1.5 text-base font-bold text-ink">
+              <Activity className="size-4 text-primary" /> Live Activity
+            </h2>
+            <Link href="/audit" className="text-xs font-semibold text-accent hover:underline">
+              Ledger
+            </Link>
+          </div>
+          <ol className="space-y-3">
+            {recentFeed.map((ev) => (
+              <li key={`${ev.requestId}-${ev.id}`} className="flex items-start gap-2.5 text-xs">
+                <Avatar name={ev.actorName} size="xs" />
+                <div className="min-w-0 flex-1">
+                  <div className="leading-snug text-ink">
+                    <span className="font-semibold">{ev.actorName}</span>{' '}
+                    <span className="text-muted">{ev.action.toLowerCase()}</span>{' '}
+                    <button
+                      type="button"
+                      onClick={() => setDrawerId(ev.requestId)}
+                      className="cursor-pointer font-mono font-semibold text-accent hover:underline"
+                    >
+                      {ev.requestCode}
+                    </button>
                   </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Card className="border-ok/30 bg-ok-soft/30">
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-ok" />
-              <div className="text-xs">
-                <div className="font-bold text-ok">
-                  Tamper-Evident Audit Chain {metrics.auditIntegrity.valid ? 'Verified' : 'Alert'}
+                  <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted">
+                    <span>{ev.fromStatus ? `${ev.fromStatus} → ${ev.toStatus}` : ev.toStatus}</span>
+                    <span>·</span>
+                    <span>{relativeTime(ev.at)}</span>
+                  </div>
                 </div>
-                <p className="mt-1 text-muted">
-                  {metrics.auditIntegrity.totalEvents} SHA-256 chained events recorded across all requests.
-                </p>
-                <div className="mt-2 flex flex-wrap gap-3">
-                  <Link href="/audit" className="font-semibold text-accent hover:underline">
-                    Audit Ledger →
-                  </Link>
-                  <Link href="/workflow" className="font-semibold text-accent hover:underline">
-                    RBAC Lab →
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
+              </li>
+            ))}
+          </ol>
+        </Card>
       </div>
+
+      {/* Bottom Analytics Snapshot Strip */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card>
+          <h2 className="mb-3 text-sm font-bold text-ink">Lifecycle Distribution</h2>
+          <div className="space-y-2.5">
+            {REQUEST_STATUSES.map((st) => {
+              const count = metrics.byStatus[st];
+              const pct = metrics.total ? Math.round((count / metrics.total) * 100) : 0;
+              return (
+                <div key={st} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <StatusBadge status={st} />
+                    <span className="font-mono font-semibold text-ink">
+                      {count} <span className="font-normal text-muted">({pct}%)</span>
+                    </span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 text-sm font-bold text-ink">Requests by Category</h2>
+          <div className="space-y-2.5">
+            {CATEGORIES.map((cat) => {
+              const count = metrics.byCategory[cat];
+              const pct = Math.round((count / maxCat) * 100);
+              return (
+                <div key={cat} className="text-xs">
+                  <div className="mb-1 flex justify-between">
+                    <span className="text-muted">{cat}</span>
+                    <span className="font-mono font-semibold text-ink">{count}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                    <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-5 text-ok" />
+              <h2 className="text-sm font-bold text-ink">Cryptographic Integrity</h2>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Every state transition computes a SHA-256 hash linked to its predecessor. Issue signed MIS snapshots or verify any printed governance report publicly.
+            </p>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/analytics">
+              <Button variant="secondary" size="sm">
+                MIS Analytics
+              </Button>
+            </Link>
+            <Link href="/workflow">
+              <Button variant="secondary" size="sm">
+                RBAC Lab
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      <RequestQuickDrawer requestId={drawerId} onClose={() => setDrawerId(null)} />
     </div>
   );
 }

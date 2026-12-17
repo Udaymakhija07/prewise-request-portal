@@ -1,24 +1,26 @@
 'use client';
 
-import { ArrowUpRight, FilePlus2, Search } from 'lucide-react';
+import { ArrowUpRight, FilePlus2, Kanban, List, Search } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { usePortal } from '@/components/portal-context';
-import { formatIso, formatUsd, PriorityBadge, StatusBadge } from '@/components/status-ui';
+import { RequestQuickDrawer } from '@/components/request-drawer';
+import { Avatar, DueBadge, formatUsd, PriorityBadge, relativeTime, StatusBadge } from '@/components/status-ui';
 import { Alert, Badge, Button, cx, Empty, Input, PageHeader, Select, Spinner, Table, Td, Th } from '@/components/ui';
 import { CATEGORIES, PRIORITIES, REQUEST_STATUSES, type Category, type DashboardMetrics, type Priority, type RequestStatus, type WorkflowRequest } from '@/lib/types';
 
 type TabStatus = 'All' | RequestStatus;
+type ViewMode = 'list' | 'board';
 
 export default function RequestsPage() {
-  const router = useRouter();
   const { actor, dataVersion } = usePortal();
+  const [view, setView] = useState<ViewMode>('list');
   const [tab, setTab] = useState<TabStatus>('All');
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<'' | Priority>('');
   const [category, setCategory] = useState<'' | Category>('');
   const [mineOnly, setMineOnly] = useState(false);
+  const [drawerId, setDrawerId] = useState<string | null>(null);
 
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
@@ -31,14 +33,18 @@ export default function RequestsPage() {
       setLoading(true);
       try {
         const params = new URLSearchParams();
-        if (tab !== 'All') params.set('status', tab);
+        if (view === 'list' && tab !== 'All') params.set('status', tab);
         if (priority) params.set('priority', priority);
         if (category) params.set('category', category);
         if (search.trim()) params.set('search', search.trim());
         if (mineOnly) params.set('mineOnly', 'true');
 
         const res = await fetch(`/api/requests?${params.toString()}`, { cache: 'no-store' });
-        const json = (await res.json()) as { requests?: WorkflowRequest[]; metrics?: DashboardMetrics; error?: { message: string } };
+        const json = (await res.json()) as {
+          requests?: WorkflowRequest[];
+          metrics?: DashboardMetrics;
+          error?: { message: string };
+        };
         if (!res.ok) throw new Error(json.error?.message ?? 'Failed to fetch requests.');
         if (active) {
           setRequests(json.requests ?? []);
@@ -55,7 +61,7 @@ export default function RequestsPage() {
     return () => {
       active = false;
     };
-  }, [tab, priority, category, search, mineOnly, dataVersion]);
+  }, [view, tab, priority, category, search, mineOnly, dataVersion]);
 
   const tabs: TabStatus[] = ['All', ...REQUEST_STATUSES];
 
@@ -63,47 +69,75 @@ export default function RequestsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Requests"
-        description="Browse, filter, and review requests across their controlled lifecycle. Click any row to open details."
+        description="Inspect requests in List or Kanban Board view. Click any item to open the Quick-Inspect drawer."
         actions={
-          actor?.role === 'Creator' && (
-            <Link href="/requests/new">
-              <Button size="sm">
-                <FilePlus2 className="size-4" /> New Request
-              </Button>
-            </Link>
-          )
+          <div className="flex flex-wrap items-center gap-2">
+            {/* List vs Kanban Board segmented switch */}
+            <div className="inline-flex rounded-lg border border-line bg-surface p-0.5">
+              <button
+                type="button"
+                onClick={() => setView('list')}
+                className={cx(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition',
+                  view === 'list' ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink',
+                )}
+              >
+                <List className="size-3.5" /> List
+              </button>
+              <button
+                type="button"
+                onClick={() => setView('board')}
+                className={cx(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition',
+                  view === 'board' ? 'bg-primary text-primary-fg' : 'text-muted hover:text-ink',
+                )}
+              >
+                <Kanban className="size-3.5" /> Board
+              </button>
+            </div>
+
+            {actor?.role === 'Creator' && (
+              <Link href="/requests/new">
+                <Button size="sm">
+                  <FilePlus2 className="size-4" /> New Request
+                </Button>
+              </Link>
+            )}
+          </div>
         }
       />
 
-      {/* Status tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-line">
-        {tabs.map((t) => {
-          const count = t === 'All' ? metrics?.total : metrics?.byStatus[t];
-          const active = tab === t;
-          return (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={cx(
-                'inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition',
-                active ? 'border-gold text-primary font-semibold' : 'border-transparent text-muted hover:text-ink',
-              )}
-            >
-              <span>{t}</span>
-              {count !== undefined && <Badge tone={active ? 'gold' : 'neutral'}>{count}</Badge>}
-            </button>
-          );
-        })}
-      </div>
+      {/* Status tabs (in List mode) */}
+      {view === 'list' && (
+        <div className="flex gap-1 overflow-x-auto border-b border-line">
+          {tabs.map((t) => {
+            const count = t === 'All' ? metrics?.total : metrics?.byStatus[t];
+            const active = tab === t;
+            return (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={cx(
+                  'inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition sm:text-sm',
+                  active ? 'border-gold font-semibold text-primary' : 'border-transparent text-muted hover:text-ink',
+                )}
+              >
+                <span>{t}</span>
+                {count !== undefined && <Badge tone={active ? 'gold' : 'neutral'}>{count}</Badge>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Filters */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_170px_210px_auto]">
+      {/* Filter Bar */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_200px_auto]">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted" />
+          <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted" />
           <Input
             aria-label="Search requests"
-            placeholder="Search by code, title, description, or creator…"
+            placeholder="Filter by code, title, description, or creator…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -125,7 +159,7 @@ export default function RequestsPage() {
             </option>
           ))}
         </Select>
-        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm text-ink">
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink">
           <input
             type="checkbox"
             checked={mineOnly}
@@ -140,11 +174,67 @@ export default function RequestsPage() {
         <Spinner />
       ) : err ? (
         <Alert>{err}</Alert>
+      ) : view === 'board' ? (
+        /* 5-Column Kanban Workflow Board */
+        <div className="grid gap-4 overflow-x-auto pb-2 md:grid-cols-2 xl:grid-cols-5">
+          {REQUEST_STATUSES.map((colStatus) => {
+            const colItems = requests.filter((r) => r.status === colStatus);
+            return (
+              <div key={colStatus} className="flex min-w-[230px] flex-col rounded-xl border border-line bg-surface-2/50 p-3">
+                <div className="mb-3 flex items-center justify-between">
+                  <StatusBadge status={colStatus} />
+                  <span className="font-mono text-xs font-bold text-muted">{colItems.length}</span>
+                </div>
+                <div className="space-y-2.5">
+                  {colItems.length === 0 ? (
+                    <div className="rounded-lg border border-dashed border-line bg-surface/50 px-3 py-6 text-center text-xs text-muted">
+                      No {colStatus.toLowerCase()} items
+                    </div>
+                  ) : (
+                    colItems.map((r) => {
+                      const doneChk = r.checklist.filter((c) => c.done).length;
+                      return (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => setDrawerId(r.id)}
+                          className="card-elevated w-full cursor-pointer rounded-lg border border-line bg-surface p-3 text-left transition hover:border-primary/50"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[11px] font-semibold text-muted">{r.code}</span>
+                            <PriorityBadge priority={r.priority} />
+                          </div>
+                          <div className="mt-1.5 line-clamp-2 text-xs font-bold leading-snug text-ink">{r.title}</div>
+                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-muted">
+                              {r.category}
+                            </span>
+                            {r.checklist.length > 0 && (
+                              <span className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink">
+                                ✓ {doneChk}/{r.checklist.length}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-2.5 flex items-center justify-between border-t border-line/60 pt-2">
+                            <div className="flex items-center gap-1.5">
+                              <Avatar name={r.createdByName} size="xs" />
+                              <span className="max-w-[90px] truncate text-[11px] text-muted">{r.createdByName}</span>
+                            </div>
+                            <DueBadge dueDate={r.dueDate} status={r.status} />
+                          </div>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       ) : requests.length === 0 ? (
-        <Empty title="No matching requests">
-          Adjust your filters or create a new request using the button above.
-        </Empty>
+        <Empty title="No matching requests">Adjust your filters or create a new request.</Empty>
       ) : (
+        /* High-Density Table View */
         <Table>
           <thead>
             <tr>
@@ -153,49 +243,67 @@ export default function RequestsPage() {
               <Th>Priority</Th>
               <Th>Status</Th>
               <Th className="hidden md:table-cell">Creator</Th>
-              <Th className="hidden xl:table-cell">Cost</Th>
+              <Th className="hidden xl:table-cell">Due / Cost</Th>
               <Th className="hidden sm:table-cell">Updated</Th>
-              <Th className="text-right">Action</Th>
+              <Th className="text-right">View</Th>
             </tr>
           </thead>
           <tbody>
-            {requests.map((r) => (
-              <tr
-                key={r.id}
-                onClick={() => router.push(`/requests/${r.id}`)}
-                className="cursor-pointer transition hover:bg-surface-2"
-              >
-                <Td>
-                  <div className="font-semibold text-ink">{r.title}</div>
-                  <div className="font-mono text-xs text-muted">{r.code}</div>
-                </Td>
-                <Td className="hidden text-xs text-muted lg:table-cell">{r.category}</Td>
-                <Td>
-                  <PriorityBadge priority={r.priority} />
-                </Td>
-                <Td>
-                  <StatusBadge status={r.status} />
-                </Td>
-                <Td className="hidden text-xs md:table-cell">
-                  <div className="font-medium text-ink">{r.createdByName}</div>
-                  {r.reviewedByName && <div className="text-muted">Reviewer: {r.reviewedByName}</div>}
-                </Td>
-                <Td className="hidden text-xs text-muted xl:table-cell">{formatUsd(r.estimatedCostUsd)}</Td>
-                <Td className="hidden text-xs text-muted sm:table-cell">{formatIso(r.updatedAt)}</Td>
-                <Td className="text-right">
-                  <Link
-                    href={`/requests/${r.id}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-accent hover:bg-accent-soft"
-                  >
-                    Open <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </Td>
-              </tr>
-            ))}
+            {requests.map((r) => {
+              const doneChk = r.checklist.filter((c) => c.done).length;
+              return (
+                <tr key={r.id} onClick={() => setDrawerId(r.id)} className="cursor-pointer transition hover:bg-surface-2/70">
+                  <Td>
+                    <div className="font-semibold text-ink">{r.title}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+                      <span>{r.code}</span>
+                      {r.checklist.length > 0 && (
+                        <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium text-ink">
+                          Checklist {doneChk}/{r.checklist.length}
+                        </span>
+                      )}
+                    </div>
+                  </Td>
+                  <Td className="hidden text-xs text-muted lg:table-cell">{r.category}</Td>
+                  <Td>
+                    <PriorityBadge priority={r.priority} />
+                  </Td>
+                  <Td>
+                    <StatusBadge status={r.status} />
+                  </Td>
+                  <Td className="hidden text-xs md:table-cell">
+                    <div className="flex items-center gap-2">
+                      <Avatar name={r.createdByName} size="xs" />
+                      <div>
+                        <div className="font-medium text-ink">{r.createdByName}</div>
+                        {r.reviewedByName && <div className="text-[11px] text-muted">Rev: {r.reviewedByName}</div>}
+                      </div>
+                    </div>
+                  </Td>
+                  <Td className="hidden text-xs xl:table-cell">
+                    <div className="space-y-1">
+                      <DueBadge dueDate={r.dueDate} status={r.status} />
+                      <div className="font-mono text-[11px] text-muted">{formatUsd(r.estimatedCostUsd)}</div>
+                    </div>
+                  </Td>
+                  <Td className="hidden text-xs text-muted sm:table-cell">{relativeTime(r.updatedAt)}</Td>
+                  <Td className="text-right">
+                    <Link
+                      href={`/requests/${r.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-accent hover:bg-accent-soft"
+                    >
+                      Open <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </Td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
       )}
+
+      <RequestQuickDrawer requestId={drawerId} onClose={() => setDrawerId(null)} />
     </div>
   );
 }
