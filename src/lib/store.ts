@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import { createSeedRequests, SEED_USERS } from './seed-data';
-import type { AuditEvent, User, WorkflowRequest } from './types';
+import type { AuditEvent, ChecklistItem, MisSnapshot, RequestComment, User, WorkflowRequest } from './types';
 
 export interface RequestStore {
   mode: 'memory' | 'postgres';
@@ -10,6 +10,11 @@ export interface RequestStore {
   findRequestById(id: string): Promise<WorkflowRequest | null>;
   nextCode(): Promise<string>;
   saveRequest(req: WorkflowRequest): Promise<void>;
+  getReadNotificationIds(userId: string): Promise<Set<string>>;
+  markNotificationsRead(userId: string, ids: string[]): Promise<void>;
+  saveMisSnapshot(snap: MisSnapshot): Promise<void>;
+  findMisSnapshotByCode(code: string): Promise<MisSnapshot | null>;
+  listMisSnapshots(): Promise<MisSnapshot[]>;
   resetDemo(): Promise<void>;
 }
 
@@ -18,6 +23,8 @@ class MemoryStore implements RequestStore {
   readonly mode = 'memory' as const;
   private users: User[] = [...SEED_USERS];
   private requests: Map<string, WorkflowRequest> = new Map();
+  private readNotifications: Map<string, Set<string>> = new Map();
+  private misSnapshots: Map<string, MisSnapshot> = new Map();
   private seq = 5;
 
   constructor() {
@@ -52,8 +59,34 @@ class MemoryStore implements RequestStore {
     this.requests.set(req.id, structuredClone(req));
   }
 
+  async getReadNotificationIds(userId: string): Promise<Set<string>> {
+    return new Set(this.readNotifications.get(userId) ?? []);
+  }
+
+  async markNotificationsRead(userId: string, ids: string[]): Promise<void> {
+    const set = this.readNotifications.get(userId) ?? new Set<string>();
+    for (const id of ids) set.add(id);
+    this.readNotifications.set(userId, set);
+  }
+
+  async saveMisSnapshot(snap: MisSnapshot): Promise<void> {
+    this.misSnapshots.set(snap.verificationCode.toUpperCase(), structuredClone(snap));
+  }
+
+  async findMisSnapshotByCode(code: string): Promise<MisSnapshot | null> {
+    const found = this.misSnapshots.get(code.trim().toUpperCase());
+    return found ? structuredClone(found) : null;
+  }
+
+  async listMisSnapshots(): Promise<MisSnapshot[]> {
+    return [...this.misSnapshots.values()]
+      .map((s) => structuredClone(s))
+      .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt));
+  }
+
   async resetDemo(): Promise<void> {
     this.requests.clear();
+    this.readNotifications.clear();
     this.seq = 5;
     for (const r of createSeedRequests()) this.requests.set(r.id, structuredClone(r));
   }
@@ -107,11 +140,28 @@ class PostgresStore implements RequestStore {
         estimated_cost_usd DOUBLE PRECISION,
         due_date TEXT,
         extracted_meta JSONB,
+        checklist JSONB NOT NULL DEFAULT '[]'::jsonb,
+        comments JSONB NOT NULL DEFAULT '[]'::jsonb,
         events JSONB NOT NULL DEFAULT '[]'::jsonb,
         created_at TIMESTAMPTZ NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL,
         submitted_at TIMESTAMPTZ,
         decided_at TIMESTAMPTZ
+      );
+
+      ALTER TABLE portal_requests ADD COLUMN IF NOT EXISTS checklist JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE portal_requests ADD COLUMN IF NOT EXISTS comments JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+      CREATE TABLE IF NOT EXISTS portal_notification_reads (
+        user_id TEXT NOT NULL,
+        notification_id TEXT NOT NULL,
+        PRIMARY KEY (user_id, notification_id)
+      );
+
+      CREATE TABLE IF NOT EXISTS portal_mis_reports (
+        verification_code TEXT PRIMARY KEY,
+        payload JSONB NOT NULL,
+        issued_at TIMESTAMPTZ NOT NULL
       );
     `);
 
@@ -136,9 +186,9 @@ class PostgresStore implements RequestStore {
         id, code, title, description, category, priority, status,
         created_by, created_by_name, reviewed_by, reviewed_by_name,
         review_remarks, cancellation_reason, estimated_cost_usd, due_date,
-        extracted_meta, events, created_at, updated_at, submitted_at, decided_at
+        extracted_meta, checklist, comments, events, created_at, updated_at, submitted_at, decided_at
       ) VALUES (
-        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18,$19,$20,$21
+        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17::jsonb,$18::jsonb,$19::jsonb,$20,$21,$22,$23
       )
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
@@ -153,6 +203,8 @@ class PostgresStore implements RequestStore {
         estimated_cost_usd = EXCLUDED.estimated_cost_usd,
         due_date = EXCLUDED.due_date,
         extracted_meta = EXCLUDED.extracted_meta,
+        checklist = EXCLUDED.checklist,
+        comments = EXCLUDED.comments,
         events = EXCLUDED.events,
         updated_at = EXCLUDED.updated_at,
         submitted_at = EXCLUDED.submitted_at,
@@ -174,6 +226,8 @@ class PostgresStore implements RequestStore {
         r.estimatedCostUsd,
         r.dueDate,
         r.extractedMeta ? JSON.stringify(r.extractedMeta) : null,
+        JSON.stringify(r.checklist ?? []),
+        JSON.stringify(r.comments ?? []),
         JSON.stringify(r.events),
         r.createdAt,
         r.updatedAt,
@@ -202,6 +256,8 @@ class PostgresStore implements RequestStore {
       estimatedCostUsd: row.estimated_cost_usd === null ? null : Number(row.estimated_cost_usd),
       dueDate: row.due_date ? String(row.due_date) : null,
       extractedMeta: (row.extracted_meta as WorkflowRequest['extractedMeta']) ?? null,
+      checklist: (row.checklist as ChecklistItem[]) ?? [],
+      comments: (row.comments as RequestComment[]) ?? [],
       events: (row.events as AuditEvent[]) ?? [],
       createdAt: iso(row.created_at)!,
       updatedAt: iso(row.updated_at)!,
@@ -246,9 +302,55 @@ class PostgresStore implements RequestStore {
     await this.upsertRequestRow(req);
   }
 
+  async getReadNotificationIds(userId: string): Promise<Set<string>> {
+    await this.ensureSchema();
+    const { rows } = await this.pool.query<{ notification_id: string }>(
+      'SELECT notification_id FROM portal_notification_reads WHERE user_id = $1',
+      [userId],
+    );
+    return new Set(rows.map((r) => r.notification_id));
+  }
+
+  async markNotificationsRead(userId: string, ids: string[]): Promise<void> {
+    await this.ensureSchema();
+    for (const id of ids) {
+      await this.pool.query(
+        'INSERT INTO portal_notification_reads (user_id, notification_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+        [userId, id],
+      );
+    }
+  }
+
+  async saveMisSnapshot(snap: MisSnapshot): Promise<void> {
+    await this.ensureSchema();
+    await this.pool.query(
+      `INSERT INTO portal_mis_reports (verification_code, payload, issued_at)
+       VALUES ($1, $2::jsonb, $3)
+       ON CONFLICT (verification_code) DO NOTHING`,
+      [snap.verificationCode.toUpperCase(), JSON.stringify(snap), snap.issuedAt],
+    );
+  }
+
+  async findMisSnapshotByCode(code: string): Promise<MisSnapshot | null> {
+    await this.ensureSchema();
+    const { rows } = await this.pool.query<{ payload: MisSnapshot }>(
+      'SELECT payload FROM portal_mis_reports WHERE verification_code = $1',
+      [code.trim().toUpperCase()],
+    );
+    return rows[0]?.payload ?? null;
+  }
+
+  async listMisSnapshots(): Promise<MisSnapshot[]> {
+    await this.ensureSchema();
+    const { rows } = await this.pool.query<{ payload: MisSnapshot }>(
+      'SELECT payload FROM portal_mis_reports ORDER BY issued_at DESC LIMIT 20',
+    );
+    return rows.map((r) => r.payload);
+  }
+
   async resetDemo(): Promise<void> {
     await this.ensureSchema();
-    await this.pool.query('TRUNCATE TABLE portal_requests');
+    await this.pool.query('TRUNCATE TABLE portal_requests, portal_notification_reads');
     for (const req of createSeedRequests()) await this.upsertRequestRow(req);
   }
 }

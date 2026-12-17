@@ -1,7 +1,17 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { CreateRequestInput, TransitionRequestInput, UpdateDraftInput } from './schemas';
 import type { RequestStore } from './store';
-import { CATEGORIES, PRIORITIES, REQUEST_STATUSES, type AuditEvent, type DashboardMetrics, type User, type WorkflowRequest } from './types';
+import {
+  CATEGORIES,
+  PRIORITIES,
+  REQUEST_STATUSES,
+  type AuditEvent,
+  type DashboardMetrics,
+  type MisSnapshot,
+  type NotificationItem,
+  type User,
+  type WorkflowRequest,
+} from './types';
 import { computeAuditHash, GENESIS_HASH, validateTransition, verifyAuditChain } from './workflow';
 
 export class ServiceError extends Error {
@@ -55,6 +65,14 @@ export class RequestService {
     }
 
     const now = new Date().toISOString();
+    const checklist = (input.checklist ?? []).map((label) => ({
+      id: `chk-${randomUUID().slice(0, 8)}`,
+      label,
+      done: false,
+      doneByName: null,
+      doneAt: null,
+    }));
+
     const req: WorkflowRequest = {
       id: `req-${randomUUID()}`,
       code: await this.store.nextCode(),
@@ -72,6 +90,8 @@ export class RequestService {
       estimatedCostUsd: input.estimatedCostUsd ?? null,
       dueDate: input.dueDate ?? null,
       extractedMeta: input.extractedMeta ?? null,
+      checklist,
+      comments: [],
       createdAt: now,
       updatedAt: now,
       submittedAt: null,
@@ -84,18 +104,7 @@ export class RequestService {
   }
 
   async updateDraft(id: string, input: UpdateDraftInput, actor: User): Promise<WorkflowRequest> {
-    const req = await this.store.findRequestById(id);
-    if (!req) throw new ServiceError(404, 'NOT_FOUND', `Request "${id}" was not found.`);
-    if (actor.role !== 'Creator') {
-      throw new ServiceError(403, 'FORBIDDEN_ROLE', 'Only Creators can edit draft requests.');
-    }
-    if (req.createdBy !== actor.id) {
-      throw new ServiceError(403, 'FORBIDDEN_OWNER', 'Only the original Creator can edit this draft.');
-    }
-    if (req.status !== 'Draft') {
-      throw new ServiceError(409, 'NOT_A_DRAFT', `Requests in "${req.status}" status are locked and cannot be edited.`);
-    }
-
+    const req = await this.requireEditableDraft(id, actor);
     const now = new Date().toISOString();
     if (input.title !== undefined) req.title = input.title;
     if (input.description !== undefined) req.description = input.description;
@@ -106,6 +115,66 @@ export class RequestService {
     req.updatedAt = now;
 
     appendEvent(req, actor, 'UPDATED', 'Draft', 'Draft', 'Draft details updated.', now);
+    await this.store.saveRequest(req);
+    return req;
+  }
+
+  async addChecklistItem(id: string, label: string, actor: User): Promise<WorkflowRequest> {
+    const req = await this.requireEditableDraft(id, actor);
+    const now = new Date().toISOString();
+    req.checklist.push({
+      id: `chk-${randomUUID().slice(0, 8)}`,
+      label,
+      done: false,
+      doneByName: null,
+      doneAt: null,
+    });
+    req.updatedAt = now;
+    appendEvent(req, actor, 'CHECKLIST', 'Draft', 'Draft', `Added checklist item: ${label}`, now);
+    await this.store.saveRequest(req);
+    return req;
+  }
+
+  async toggleChecklistItem(id: string, itemId: string, done: boolean, actor: User): Promise<WorkflowRequest> {
+    const req = await this.requireEditableDraft(id, actor);
+    const item = req.checklist.find((c) => c.id === itemId);
+    if (!item) throw new ServiceError(404, 'CHECKLIST_NOT_FOUND', 'Checklist item not found.');
+    const now = new Date().toISOString();
+    item.done = done;
+    item.doneByName = done ? actor.name : null;
+    item.doneAt = done ? now : null;
+    req.updatedAt = now;
+    appendEvent(req, actor, 'CHECKLIST', 'Draft', 'Draft', `${done ? 'Completed' : 'Reopened'} checklist item: ${item.label}`, now);
+    await this.store.saveRequest(req);
+    return req;
+  }
+
+  async removeChecklistItem(id: string, itemId: string, actor: User): Promise<WorkflowRequest> {
+    const req = await this.requireEditableDraft(id, actor);
+    const idx = req.checklist.findIndex((c) => c.id === itemId);
+    if (idx < 0) throw new ServiceError(404, 'CHECKLIST_NOT_FOUND', 'Checklist item not found.');
+    const [removed] = req.checklist.splice(idx, 1);
+    const now = new Date().toISOString();
+    req.updatedAt = now;
+    appendEvent(req, actor, 'CHECKLIST', 'Draft', 'Draft', `Removed checklist item: ${removed.label}`, now);
+    await this.store.saveRequest(req);
+    return req;
+  }
+
+  async addComment(id: string, body: string, actor: User): Promise<WorkflowRequest> {
+    const req = await this.store.findRequestById(id);
+    if (!req) throw new ServiceError(404, 'NOT_FOUND', `Request "${id}" was not found.`);
+    const now = new Date().toISOString();
+    req.comments.push({
+      id: `cmt-${randomUUID().slice(0, 8)}`,
+      authorId: actor.id,
+      authorName: actor.name,
+      authorRole: actor.role,
+      body,
+      at: now,
+    });
+    req.updatedAt = now;
+    appendEvent(req, actor, 'COMMENTED', req.status, req.status, body.slice(0, 140), now);
     await this.store.saveRequest(req);
     return req;
   }
@@ -152,6 +221,78 @@ export class RequestService {
     return req;
   }
 
+  async listNotifications(actor: User): Promise<{ items: NotificationItem[]; unreadCount: number }> {
+    const all = await this.store.listRequests();
+    const readIds = await this.store.getReadNotificationIds(actor.id);
+    const items: NotificationItem[] = [];
+
+    for (const r of all) {
+      if (actor.role === 'Reviewer' && r.status === 'Submitted') {
+        const id = `notif-review-${r.id}-${r.submittedAt ?? r.updatedAt}`;
+        items.push({
+          id,
+          title: `Review awaited: ${r.code}`,
+          body: `${r.createdByName} submitted "${r.title}" (${r.priority}).`,
+          href: `/requests/${r.id}`,
+          tone: r.priority === 'Critical' ? 'danger' : 'warn',
+          at: r.submittedAt ?? r.updatedAt,
+          read: readIds.has(id),
+        });
+      }
+      if (actor.role === 'Creator' && r.createdBy === actor.id && (r.status === 'Approved' || r.status === 'Rejected')) {
+        const id = `notif-decision-${r.id}-${r.decidedAt ?? r.updatedAt}`;
+        items.push({
+          id,
+          title: `${r.code} ${r.status}`,
+          body: r.reviewRemarks || `${r.reviewedByName ?? 'Reviewer'} marked your request ${r.status}.`,
+          href: `/requests/${r.id}`,
+          tone: r.status === 'Approved' ? 'ok' : 'danger',
+          at: r.decidedAt ?? r.updatedAt,
+          read: readIds.has(id),
+        });
+      }
+      const lastComment = r.comments[r.comments.length - 1];
+      if (lastComment && lastComment.authorId !== actor.id && (actor.role === 'Reviewer' || r.createdBy === actor.id)) {
+        const id = `notif-comment-${lastComment.id}`;
+        items.push({
+          id,
+          title: `New comment on ${r.code}`,
+          body: `${lastComment.authorName}: "${lastComment.body.slice(0, 90)}"`,
+          href: `/requests/${r.id}`,
+          tone: 'accent',
+          at: lastComment.at,
+          read: readIds.has(id),
+        });
+      }
+    }
+
+    items.sort((a, b) => b.at.localeCompare(a.at));
+    return { items: items.slice(0, 20), unreadCount: items.filter((i) => !i.read).length };
+  }
+
+  async issueMisSnapshot(actor: User): Promise<MisSnapshot> {
+    const metrics = await this.computeMetrics();
+    const issuedAt = new Date().toISOString();
+    const existing = await this.store.listMisSnapshots();
+    const seq = existing.length + 1;
+    const refNo = `MIS-2026-${String(seq).padStart(4, '0')}`;
+    const digest = createHash('sha256').update(JSON.stringify({ refNo, issuedAt, metrics })).digest('hex');
+    const verificationCode = `PW-${digest.slice(0, 8).toUpperCase()}`;
+    const snap: MisSnapshot = {
+      id: `mis-${randomUUID()}`,
+      refNo,
+      verificationCode,
+      title: 'Prewise Flow · Request & Approval Governance MIS Report',
+      issuedByName: actor.name,
+      issuedByRole: actor.role,
+      issuedAt,
+      digest,
+      metrics,
+    };
+    await this.store.saveMisSnapshot(snap);
+    return snap;
+  }
+
   async computeMetrics(): Promise<DashboardMetrics> {
     const all = await this.store.listRequests();
     const byStatus = Object.fromEntries(REQUEST_STATUSES.map((s) => [s, 0])) as DashboardMetrics['byStatus'];
@@ -192,5 +333,20 @@ export class RequestService {
       totalEstimatedCostUsd: totalCost,
       auditIntegrity: { valid: auditOk, totalEvents },
     };
+  }
+
+  private async requireEditableDraft(id: string, actor: User): Promise<WorkflowRequest> {
+    const req = await this.store.findRequestById(id);
+    if (!req) throw new ServiceError(404, 'NOT_FOUND', `Request "${id}" was not found.`);
+    if (actor.role !== 'Creator') {
+      throw new ServiceError(403, 'FORBIDDEN_ROLE', 'Only Creators can edit draft requests.');
+    }
+    if (req.createdBy !== actor.id) {
+      throw new ServiceError(403, 'FORBIDDEN_OWNER', 'Only the original Creator can edit this draft.');
+    }
+    if (req.status !== 'Draft') {
+      throw new ServiceError(409, 'NOT_A_DRAFT', `Requests in "${req.status}" status are locked and cannot be edited.`);
+    }
+    return req;
   }
 }

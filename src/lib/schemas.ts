@@ -32,6 +32,7 @@ export const CreateRequestSchema = z.object({
     .nullable()
     .optional(),
   extractedMeta: ExtractedMetadataSchema.nullable().optional(),
+  checklist: z.array(z.string().trim().min(2).max(180)).max(20).optional(),
 });
 
 export const UpdateDraftSchema = z
@@ -52,6 +53,23 @@ export const UpdateDraftSchema = z
 export const TransitionRequestSchema = z.object({
   targetStatus: z.enum(['Submitted', 'Approved', 'Rejected', 'Cancelled']),
   remarks: z.string().trim().max(1000).optional(),
+});
+
+export const AddChecklistSchema = z.object({
+  label: z.string().trim().min(2, 'Checklist item must be at least 2 characters.').max(180),
+});
+
+export const ToggleChecklistSchema = z.object({
+  itemId: z.string().trim().min(1),
+  done: z.boolean(),
+});
+
+export const DeleteChecklistSchema = z.object({
+  itemId: z.string().trim().min(1),
+});
+
+export const AddCommentSchema = z.object({
+  body: z.string().trim().min(2, 'Comment cannot be empty.').max(1000),
 });
 
 export const ExtractRawTextSchema = z.object({

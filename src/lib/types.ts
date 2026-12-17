@@ -35,11 +35,28 @@ export interface ExtractedMetadata {
   source: 'openai' | 'gemini' | 'heuristic';
 }
 
+export interface ChecklistItem {
+  id: string;
+  label: string;
+  done: boolean;
+  doneByName: string | null;
+  doneAt: string | null;
+}
+
+export interface RequestComment {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorRole: Role;
+  body: string;
+  at: string;
+}
+
 export interface AuditEvent {
   id: string;
   seq: number;
   requestId: string;
-  action: 'CREATED' | 'UPDATED' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED';
+  action: 'CREATED' | 'UPDATED' | 'SUBMITTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'COMMENTED' | 'CHECKLIST';
   fromStatus: RequestStatus | null;
   toStatus: RequestStatus;
   actorId: string;
@@ -68,11 +85,35 @@ export interface WorkflowRequest {
   estimatedCostUsd: number | null;
   dueDate: string | null;
   extractedMeta: ExtractedMetadata | null;
+  checklist: ChecklistItem[];
+  comments: RequestComment[];
   createdAt: string;
   updatedAt: string;
   submittedAt: string | null;
   decidedAt: string | null;
   events: AuditEvent[];
+}
+
+export interface NotificationItem {
+  id: string;
+  title: string;
+  body: string;
+  href: string;
+  tone: 'accent' | 'ok' | 'warn' | 'danger';
+  at: string;
+  read: boolean;
+}
+
+export interface MisSnapshot {
+  id: string;
+  refNo: string;
+  verificationCode: string;
+  title: string;
+  issuedByName: string;
+  issuedByRole: Role;
+  issuedAt: string;
+  digest: string;
+  metrics: DashboardMetrics;
 }
 
 export interface DashboardMetrics {
