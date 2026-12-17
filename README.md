@@ -24,10 +24,12 @@ Designed to run **locally with zero external infrastructure** (built-in in-memor
 - **Tamper-Evident Audit Trail:**
   - Every creation, draft edit, submission, approval, rejection, and cancellation appends an immutable event with a **SHA-256 hash chain** (`prevHash → hash`), verified live on `/audit` and `/api/health`.
 - **Responsive Enterprise UI:**
-  - Executive **Governance Dashboard** (`/`) with KPI cards, role-aware review queue, status pipeline & category charts.
+  - Executive **Governance Dashboard** (`/`) with role-aware action readiness, KPI overview cards, status pipeline, and dismissible governance banner.
   - **Requests Workspace** (`/requests`) with status tabs, search, priority/category filters, and clickable rows.
+  - **Pre-Submission Checklists & Discussion Thread** (`/requests/:id`) with locked checklist enforcement once submitted, audit-logged comments, and subtle confetti confirmation on approval/submission.
+  - **MIS Analytics & Verifiable A4 Reports** (`/analytics` & `/verify`) with SVG Donut/Bar visualizations, CSV export, and SHA-256 verifiable printed report codes (`PW-...`).
+  - **Notification Center & Global Header Search** in the formal Indigo & Gold layered shell (`A- / A / A+`, `Classic look`, Light/Dark themes).
   - **Interactive Workflow & RBAC Lab** (`/workflow`) to fire live `x-user-id` transition requests against the backend and inspect exact HTTP error responses.
-  - Accessible Light/Dark themes and `A- / A / A+` font scaling.
 
 ---
 

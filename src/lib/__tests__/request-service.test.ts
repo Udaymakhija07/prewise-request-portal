@@ -63,6 +63,54 @@ describe('RequestService End-to-End Lifecycle', () => {
     });
   });
 
+  it('supports checklists on Drafts (locked after submit), comments, notifications, and verifiable MIS snapshots', async () => {
+    const store = createIsolatedMemoryStore();
+    const service = new RequestService(store);
+
+    const draft = await service.createDraft(
+      {
+        title: 'Security Policy Review Checklist Test',
+        description: 'Verify checklist locking and notification generation across roles.',
+        category: 'Access & Security',
+        priority: 'High',
+      },
+      creator1,
+    );
+
+    const withItem = await service.addChecklistItem(draft.id, 'Peer review completed', creator1);
+    expect(withItem.checklist).toHaveLength(1);
+
+    const toggled = await service.toggleChecklistItem(draft.id, withItem.checklist[0].id, true, creator1);
+    expect(toggled.checklist[0].done).toBe(true);
+
+    const withComment = await service.addComment(draft.id, 'Please review SLA impact.', creator1);
+    expect(withComment.comments).toHaveLength(1);
+
+    await service.transition(draft.id, { targetStatus: 'Submitted' }, creator1);
+
+    // Checklist locked once Submitted
+    await expect(service.addChecklistItem(draft.id, 'Late item', creator1)).rejects.toMatchObject({
+      httpStatus: 409,
+      code: 'NOT_A_DRAFT',
+    });
+
+    // Reviewer sees unread notifications for Submitted request
+    const notifs = await service.listNotifications(reviewer1);
+    expect(notifs.unreadCount).toBeGreaterThan(0);
+    await store.markNotificationsRead(
+      reviewer1.id,
+      notifs.items.map((n) => n.id),
+    );
+    const afterRead = await service.listNotifications(reviewer1);
+    expect(afterRead.unreadCount).toBe(0);
+
+    // Issue and verify MIS snapshot
+    const snap = await service.issueMisSnapshot(reviewer1);
+    const found = await store.findMisSnapshotByCode(snap.verificationCode);
+    expect(found?.refNo).toBe(snap.refNo);
+    expect(found?.digest).toBe(snap.digest);
+  });
+
   it('computes accurate dashboard metrics and verifies audit integrity', async () => {
     const service = new RequestService(createIsolatedMemoryStore());
     const metrics = await service.computeMetrics();
