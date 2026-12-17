@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { User } from '@/lib/types';
+import type { NotificationItem, User } from '@/lib/types';
 
 interface Toast {
   id: number;
@@ -15,11 +15,16 @@ interface PortalContextValue {
   storageMode: 'memory' | 'postgres';
   loadingSession: boolean;
   theme: 'light' | 'dark';
+  classicMode: boolean;
   textScale: 90 | 100 | 110;
   setTheme: (t: 'light' | 'dark') => void;
+  setClassicMode: (c: boolean) => void;
   setTextScale: (s: 90 | 100 | 110) => void;
   switchUser: (userId: string) => Promise<void>;
   refreshSession: () => Promise<void>;
+  notifications: NotificationItem[];
+  unreadCount: number;
+  markNotificationsRead: (ids: string[]) => Promise<void>;
   notify: (message: string, tone?: Toast['tone']) => void;
   dataVersion: number;
   bumpData: () => void;
@@ -33,7 +38,10 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [storageMode, setStorageMode] = useState<'memory' | 'postgres'>('memory');
   const [loadingSession, setLoadingSession] = useState(true);
   const [theme, setThemeState] = useState<'light' | 'dark'>('light');
+  const [classicMode, setClassicModeState] = useState(false);
   const [textScale, setTextScaleState] = useState<90 | 100 | 110>(100);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dataVersion, setDataVersion] = useState(0);
 
@@ -47,11 +55,19 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   const refreshSession = useCallback(async () => {
     try {
-      const res = await fetch('/api/session', { cache: 'no-store' });
-      const json = (await res.json()) as { actor: User | null; users: User[]; storageMode: 'memory' | 'postgres' };
+      const [sessRes, notifRes] = await Promise.all([
+        fetch('/api/session', { cache: 'no-store' }),
+        fetch('/api/notifications', { cache: 'no-store' }),
+      ]);
+      const json = (await sessRes.json()) as { actor: User | null; users: User[]; storageMode: 'memory' | 'postgres' };
       setActor(json.actor);
       setUsers(json.users ?? []);
       setStorageMode(json.storageMode ?? 'memory');
+      if (notifRes.ok) {
+        const nJson = (await notifRes.json()) as { items?: NotificationItem[]; unreadCount?: number };
+        setNotifications(nJson.items ?? []);
+        setUnreadCount(nJson.unreadCount ?? 0);
+      }
     } finally {
       setLoadingSession(false);
     }
@@ -59,16 +75,25 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refreshSession();
+  }, [refreshSession, dataVersion]);
+
+  useEffect(() => {
     const savedTheme = localStorage.getItem('prewise-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
     const savedScale = Number(localStorage.getItem('prewise-scale'));
     if (savedScale === 90 || savedScale === 100 || savedScale === 110) setTextScaleState(savedScale);
-  }, [refreshSession]);
+    if (localStorage.getItem('prewise-classic') === 'true') setClassicModeState(true);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('prewise-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.classic = classicMode ? 'true' : 'false';
+    localStorage.setItem('prewise-classic', String(classicMode));
+  }, [classicMode]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--text-scale', `${textScale}%`);
@@ -94,6 +119,20 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     [bumpData, notify],
   );
 
+  const markNotificationsRead = useCallback(async (ids: string[]) => {
+    if (!ids.length) return;
+    const res = await fetch('/api/notifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids }),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { items?: NotificationItem[]; unreadCount?: number };
+      setNotifications(json.items ?? []);
+      setUnreadCount(json.unreadCount ?? 0);
+    }
+  }, []);
+
   return (
     <PortalContext.Provider
       value={{
@@ -102,11 +141,16 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         storageMode,
         loadingSession,
         theme,
+        classicMode,
         textScale,
         setTheme: setThemeState,
+        setClassicMode: setClassicModeState,
         setTextScale: setTextScaleState,
         switchUser,
         refreshSession,
+        notifications,
+        unreadCount,
+        markNotificationsRead,
         notify,
         dataVersion,
         bumpData,
@@ -114,7 +158,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     >
       {children}
       {toasts.length > 0 && (
-        <div className="fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
+        <div className="no-print fixed right-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
           {toasts.map((t) => (
             <div
               key={t.id}
