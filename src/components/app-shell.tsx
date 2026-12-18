@@ -78,6 +78,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     storageMode,
     theme,
     setTheme,
+    classicMode,
+    setClassicMode,
+    textScale,
+    setTextScale,
     switchUser,
     notifications,
     unreadCount,
@@ -234,6 +238,35 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
+        {/* Mobile Accessibility Controls */}
+        <div className="flex items-center justify-between gap-2 lg:hidden">
+          <div className="inline-flex items-center rounded-lg border border-line bg-surface p-0.5">
+            {([90, 100, 110] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setTextScale(s)}
+                className={cx(
+                  'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold',
+                  textScale === s ? 'bg-primary text-primary-fg' : 'text-muted',
+                )}
+              >
+                {s === 90 ? 'A-' : s === 100 ? 'A' : 'A+'}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setClassicMode(!classicMode)}
+            className={cx(
+              'cursor-pointer rounded-lg border px-2 py-1 text-[11px] font-semibold',
+              classicMode ? 'border-gold bg-gold-soft text-gold-ink' : 'border-line bg-surface text-muted',
+            )}
+          >
+            Classic
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={handleReset}
@@ -251,6 +284,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-bg text-ink">
+      {/* GIGW Accessibility Skip Link */}
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-1.5 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop Fixed Sidebar */}
       <aside className="no-print hidden w-60 shrink-0 border-r border-line bg-surface md:block">
         <div className="sticky top-0 h-dvh overflow-y-auto">{sidebarBody}</div>
@@ -364,6 +405,51 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </div>
                 )}
               </div>
+
+              {/* A- / A / A+ Text Scale Controls */}
+              <div
+                role="group"
+                aria-label="Text size controls"
+                className="hidden items-center rounded-lg border border-line bg-surface p-0.5 sm:inline-flex"
+              >
+                {(
+                  [
+                    { scale: 90, label: 'A-', title: 'Decrease text size (90%)' },
+                    { scale: 100, label: 'A', title: 'Default text size (100%)' },
+                    { scale: 110, label: 'A+', title: 'Increase text size (110%)' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.scale}
+                    type="button"
+                    title={item.title}
+                    aria-pressed={textScale === item.scale}
+                    onClick={() => setTextScale(item.scale)}
+                    className={cx(
+                      'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold leading-none transition',
+                      textScale === item.scale ? 'bg-primary text-primary-fg shadow-xs' : 'text-muted hover:text-ink',
+                    )}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Classic Governance Look Toggle */}
+              <button
+                type="button"
+                aria-pressed={classicMode}
+                title="Toggle Classic Sandstone & Navy governance look"
+                onClick={() => setClassicMode(!classicMode)}
+                className={cx(
+                  'hidden h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition lg:inline-flex',
+                  classicMode
+                    ? 'border-gold bg-gold-soft text-gold-ink'
+                    : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink',
+                )}
+              >
+                Classic look
+              </button>
 
               {/* Theme Toggle */}
               <button

@@ -58,6 +58,26 @@
   color-scheme: dark;
 }
 
+/* Classic Government / High-Contrast Sandstone & Deep Navy Look (inspired by BBRD GIGW theme) */
+[data-classic='true']:not([data-theme='dark']) {
+  --bg: #f4efe6;
+  --surface: #fffdf9;
+  --surface-2: #ede6d8;
+  --ink: #111827;
+  --muted: #525866;
+  --line: #d6cdbc;
+  --primary: #0f3a6d;
+  --primary-soft: #e6eef7;
+  --accent: #0f4c81;
+  --gold: #c96f00;
+  --gold-soft: #fef3c7;
+  --gold-ink: #92400e;
+}
+
+[data-classic='true'] .card-elevated {
+  box-shadow: none;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

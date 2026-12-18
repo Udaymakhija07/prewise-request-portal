@@ -30,7 +30,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
-  const { users, actor, theme, setTheme, switchUser, bumpData, notify } = usePortal();
+  const { users, actor, theme, setTheme, classicMode, setClassicMode, setTextScale, switchUser, bumpData, notify } = usePortal();
   const [query, setQuery] = useState('');
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -136,6 +136,50 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           onClose();
         },
       });
+    }
+
+    if (!q || 'classic sandstone look theme'.includes(q)) {
+      out.push({
+        id: 'act-classic',
+        group: 'Preferences',
+        label: classicMode ? 'Disable Classic Sandstone Look' : 'Enable Classic Sandstone Look',
+        run: () => {
+          setClassicMode(!classicMode);
+          onClose();
+        },
+      });
+    }
+
+    if (!q || 'font size scale a+ a- larger smaller text'.includes(q)) {
+      out.push(
+        {
+          id: 'act-scale-110',
+          group: 'Accessibility',
+          label: 'Text Size: Large (A+ · 110%)',
+          run: () => {
+            setTextScale(110);
+            onClose();
+          },
+        },
+        {
+          id: 'act-scale-100',
+          group: 'Accessibility',
+          label: 'Text Size: Default (A · 100%)',
+          run: () => {
+            setTextScale(100);
+            onClose();
+          },
+        },
+        {
+          id: 'act-scale-90',
+          group: 'Accessibility',
+          label: 'Text Size: Compact (A- · 90%)',
+          run: () => {
+            setTextScale(90);
+            onClose();
+          },
+        },
+      );
     }
 
     if (!q || 'reset demo'.includes(q)) {
