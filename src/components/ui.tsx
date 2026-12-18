@@ -17,7 +17,7 @@ export const cx = clsx;
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ok';
 const VARIANT: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-fg hover:opacity-92 shadow-xs',
+  primary: 'btn-teal-primary hover:opacity-92 shadow-xs',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-2',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
   danger: 'bg-danger text-white hover:opacity-92',

@@ -3,58 +3,59 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Prewise Digital Professional Studio Palette:
- * High-clarity Alabaster canvas (#f8fafc), crisp White cards (#ffffff),
- * hairline Slate borders (#e2e8f0), Prewise Deep Indigo (#0b3c75),
- * Royal Blue accents (#1d4ed8), Emerald verified (#059669), and Amber status (#d97706).
+ * Brightscout Blue-Green Architectural Palette:
+ * Swatches: #C1F6ED (Seafoam Mint), #02353C (Abyssal Deep Teal),
+ * #449342 (Forest Emerald), #2EAF7D (Emerald-Teal), #3FD0C9 (Aqua Cyan).
  */
 :root {
-  --bg: #f8fafc;
+  --bg: #f1faf8;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --primary: #0b3c75;
+  --surface-2: #e3f5f1;
+  --ink: #02353C;
+  --muted: #39666b;
+  --line: #c4e4dd;
+  --primary: #02353C;
   --primary-fg: #ffffff;
-  --primary-soft: #eef4fb;
-  --accent: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --gold: #d97706;
-  --gold-soft: #fffbeb;
-  --gold-ink: #b45309;
-  --ok: #059669;
-  --ok-soft: #ecfdf5;
-  --warn: #d97706;
-  --warn-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --elevated-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05), 0 1px 3px 0 rgb(15 23 42 / 0.04);
+  --primary-soft: #C1F6ED;
+  --accent: #1d8a64;
+  --accent-soft: #dbf8f1;
+  --gold: #2EAF7D;
+  --gold-soft: #C1F6ED;
+  --gold-ink: #02353C;
+  --cyan-bright: #3FD0C9;
+  --ok: #449342;
+  --ok-soft: #e3f5e3;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #c82d1d;
+  --danger-soft: #fee2e2;
+  --elevated-shadow: 0 1px 2px 0 rgb(2 53 60 / 0.06), 0 1px 3px 0 rgb(2 53 60 / 0.04);
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #0b0f17;
-  --surface: #111827;
-  --surface-2: #1e293b;
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
-  --line: #273244;
-  --primary: #3b82f6;
-  --primary-fg: #ffffff;
-  --primary-soft: #172554;
-  --accent: #60a5fa;
-  --accent-soft: #172554;
-  --gold: #f59e0b;
-  --gold-soft: #451a03;
-  --gold-ink: #fbbf24;
-  --ok: #34d399;
-  --ok-soft: #064e3b;
+  --bg: #011f24;
+  --surface: #022d33;
+  --surface-2: #063d45;
+  --ink: #e4fbf7;
+  --muted: #8fc7c2;
+  --line: #105059;
+  --primary: #2EAF7D;
+  --primary-fg: #011f24;
+  --primary-soft: #094542;
+  --accent: #3FD0C9;
+  --accent-soft: #094542;
+  --gold: #3FD0C9;
+  --gold-soft: #094542;
+  --gold-ink: #C1F6ED;
+  --cyan-bright: #3FD0C9;
+  --ok: #5bbd58;
+  --ok-soft: #0e3d1a;
   --warn: #fbbf24;
-  --warn-soft: #451a03;
+  --warn-soft: #422706;
   --danger: #f87171;
   --danger-soft: #450a0a;
-  --elevated-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35);
+  --elevated-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
@@ -112,7 +113,6 @@ html {
   font-size: var(--text-scale, 170%);
 }
 
-/* Fixed-pixel chrome baseline proportional to 170% readable workspace */
 .chrome-safe {
   font-size: 15px;
 }
@@ -132,6 +132,19 @@ body {
 
 .card-elevated {
   box-shadow: var(--elevated-shadow);
+}
+
+.btn-teal-primary {
+  background: linear-gradient(135deg, #02353C 0%, #197964 55%, #2EAF7D 100%);
+  color: #ffffff;
+}
+[data-theme='dark'] .btn-teal-primary {
+  background: linear-gradient(135deg, #2EAF7D 0%, #3FD0C9 100%);
+  color: #011f24;
+}
+[data-classic='true']:not([data-theme='dark']) .btn-teal-primary {
+  background: var(--primary);
+  color: var(--primary-fg);
 }
 
 .drawer-in {
@@ -165,7 +178,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #2EAF7D;
   outline-offset: 2px;
 }
 
@@ -187,7 +200,7 @@ body {
     color: #000000 !important;
   }
   .print-sheet {
-    border: 2px double #0b3c75 !important;
+    border: 2px double #02353C !important;
     box-shadow: none !important;
     padding: 20px !important;
   }

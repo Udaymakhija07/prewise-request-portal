@@ -286,7 +286,7 @@ export default function CellVideosPage() {
               <button
                 type="button"
                 onClick={() => void openPlayer(v)}
-                className="group relative flex h-44 w-full cursor-pointer flex-col justify-between bg-gradient-to-br from-[#0b3c75] via-[#123d73] to-[#0f172a] p-4 text-left text-white"
+                className="group relative flex h-44 w-full cursor-pointer flex-col justify-between bg-gradient-to-br from-[#02353C] via-[#1c7c66] to-[#2EAF7D] p-4 text-left text-white"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="rounded bg-white/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider">
@@ -388,7 +388,7 @@ export default function CellVideosPage() {
                   className="aspect-video w-full rounded-xl bg-black"
                 />
               ) : (
-                <div className="rounded-xl border border-line bg-gradient-to-br from-[#0b3c75] via-[#133868] to-[#0f172a] p-6 text-white">
+                <div className="rounded-xl border border-line bg-gradient-to-br from-[#02353C] via-[#1c7c66] to-[#2EAF7D] p-6 text-white">
                   <div className="flex items-center justify-between text-xs text-white/75">
                     <span className="inline-flex items-center gap-1.5 font-mono">
                       <Radio className={`size-3.5 ${playing ? 'animate-pulse text-emerald-400' : 'text-white/50'}`} />
