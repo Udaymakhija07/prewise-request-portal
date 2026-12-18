@@ -126,14 +126,14 @@ export default function DashboardPage() {
         <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:px-10 lg:py-9">
           {/* Left Copy Column */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-8">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1 pr-3.5 pl-1.5 text-[11px] font-medium tracking-wide text-zinc-300">
-              <Avatar name={actor.name} size="sm" />
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1 pr-3.5 pl-1.5 text-xs font-medium tracking-wide text-zinc-300">
+              <Avatar name={actor.name} size="xs" />
               <span>
                 {actor.name} · {actor.designation} ({actor.department})
               </span>
             </div>
 
-            <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl xl:text-[2.6rem]">
+            <h1 className="font-editorial text-2xl font-bold leading-tight tracking-tight text-white sm:text-3xl xl:text-[2.3rem]">
               Structured Request Intake &amp; Approval Governance
             </h1>
 
@@ -207,13 +207,13 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* Right Signature Gold-Circle Telemetry Emblem */}
+          {/* Right Signature Gold-Circle Telemetry Emblem (aspect-square prevents oval squish) */}
           <div className="relative flex items-center justify-center lg:col-span-5 xl:col-span-4">
-            <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
+            <div className="relative flex aspect-square h-[220px] w-[220px] shrink-0 items-center justify-center sm:h-[248px] sm:w-[248px]">
               {/* Signature Warm Gold Circular Backdrop */}
               <div className="absolute inset-0 rounded-full bg-[#eab308]/90" />
               {/* Monochrome Architectural Telemetry Overlay Card */}
-              <div className="relative z-10 w-[92%] rounded-xl border border-zinc-700/80 bg-[#141417]/95 p-4 text-white shadow-xl backdrop-blur">
+              <div className="relative z-10 w-[94%] rounded-xl border border-zinc-700/80 bg-[#141417]/95 p-4 text-white shadow-xl backdrop-blur">
                 <div className="flex items-center justify-between border-b border-white/10 pb-2 text-[11px] font-medium text-zinc-400">
                   <span>LIVE GOVERNANCE PULSE</span>
                   <span className="font-mono text-[#eab308]">{metrics.total} TOTAL</span>

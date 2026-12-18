@@ -85,14 +85,14 @@
 }
 
 html {
-  font-size: var(--text-scale, 160%);
+  font-size: var(--text-scale, 105%);
 }
 
 .chrome-safe {
-  font-size: 15px;
+  font-size: 14px;
 }
 .chrome-safe-xs {
-  font-size: 12.5px;
+  font-size: 12px;
 }
 
 html,

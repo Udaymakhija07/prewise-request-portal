@@ -266,7 +266,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside
         className={cx(
           'no-print chrome-safe hidden shrink-0 border-r border-line bg-surface-2 transition-[width] duration-200 md:block',
-          collapsed ? 'w-[68px]' : 'w-[288px]',
+          collapsed ? 'w-[64px]' : 'w-[256px]',
         )}
       >
         <div className="sticky top-0 h-dvh overflow-y-auto">{renderSidebar(collapsed)}</div>
@@ -289,9 +289,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Full-Width Single-Row 80px Topbar */}
+        {/* Full-Width Single-Row 60px Topbar */}
         <header className="no-print chrome-safe sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="flex h-[80px] w-full items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
+          <div className="flex h-[60px] w-full items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
             <div className="flex min-w-0 items-center gap-[10px]">
               <button
                 type="button"
@@ -341,8 +341,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <button
                   type="button"
-                  title={`Decrease text size (${Math.max(100, textScale - 10)}%)`}
-                  disabled={textScale <= 100}
+                  title={`Decrease text size (${Math.max(85, textScale - 10)}%)`}
+                  disabled={textScale <= 85}
                   onClick={() => stepTextScale(-10)}
                   className="cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none text-muted transition hover:bg-surface hover:text-ink disabled:opacity-40"
                 >
@@ -350,20 +350,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 <button
                   type="button"
-                  title="Default readable size (A = 160%)"
-                  aria-pressed={textScale === 160}
-                  onClick={() => setTextScale(160)}
+                  title="Default readable size (A = 105%)"
+                  aria-pressed={textScale === 105}
+                  onClick={() => setTextScale(105)}
                   className={cx(
                     'cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none transition',
-                    textScale === 160 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
+                    textScale === 105 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
                   )}
                 >
-                  {textScale === 160 ? 'A' : `${textScale}%`}
+                  {textScale === 105 ? 'A' : `${textScale}%`}
                 </button>
                 <button
                   type="button"
-                  title={`Increase text size (${Math.min(220, textScale + 10)}%)`}
-                  disabled={textScale >= 220}
+                  title={`Increase text size (${Math.min(155, textScale + 10)}%)`}
+                  disabled={textScale >= 155}
                   onClick={() => stepTextScale(10)}
                   className="cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none text-muted transition hover:bg-surface hover:text-ink disabled:opacity-40"
                 >
@@ -440,7 +440,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
 
               {/* Active User Switcher */}
-              <div className="flex h-[68px] shrink-0 items-center gap-[10px] whitespace-nowrap rounded-full border border-line bg-surface py-[4px] pr-[16px] pl-[5px]">
+              <div className="flex h-[42px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-full border border-line bg-surface py-[3px] pr-[12px] pl-[4px]">
                 {actor && <Avatar name={actor.name} size="xs" />}
                 <select
                   aria-label="Active User"
