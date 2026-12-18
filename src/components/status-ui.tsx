@@ -76,7 +76,7 @@ export function DueBadge({ dueDate, status }: { dueDate: string | null; status: 
   const diffDays = Math.ceil((Date.parse(`${dueDate}T23:59:59Z`) - Date.now()) / 86_400_000);
   if (terminal) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
+      <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-muted">
         <CalendarClock className="size-3" /> {dueDate}
       </span>
     );
@@ -86,7 +86,7 @@ export function DueBadge({ dueDate, status }: { dueDate: string | null; status: 
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium',
         overdue ? 'bg-danger-soft text-danger' : urgent ? 'bg-warn-soft text-warn' : 'bg-surface-2 text-muted',
       )}
     >

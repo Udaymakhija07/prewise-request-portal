@@ -33,9 +33,9 @@ interface PortalContextValue {
 
 const PortalContext = createContext<PortalContextValue | null>(null);
 
-const DEFAULT_TEXT_SCALE = 140;
-const MIN_TEXT_SCALE = 100;
-const MAX_TEXT_SCALE = 190;
+const DEFAULT_TEXT_SCALE = 170;
+const MIN_TEXT_SCALE = 130;
+const MAX_TEXT_SCALE = 220;
 
 export function PortalProvider({ children }: { children: ReactNode }) {
   const [actor, setActor] = useState<User | null>(null);
@@ -85,7 +85,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem('prewise-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
-    const savedScale = Number(localStorage.getItem('prewise-scale-v3'));
+    const savedScale = Number(localStorage.getItem('prewise-scale-v4'));
     if (Number.isFinite(savedScale) && savedScale >= MIN_TEXT_SCALE && savedScale <= MAX_TEXT_SCALE) {
       setTextScaleState(Math.round(savedScale / 10) * 10);
     }
@@ -104,7 +104,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.style.setProperty('--text-scale', `${textScale}%`);
-    localStorage.setItem('prewise-scale-v3', String(textScale));
+    localStorage.setItem('prewise-scale-v4', String(textScale));
   }, [textScale]);
 
   const switchUser = useCallback(

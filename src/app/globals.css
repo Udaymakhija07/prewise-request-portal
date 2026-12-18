@@ -109,15 +109,15 @@
 }
 
 html {
-  font-size: var(--text-scale, 140%);
+  font-size: var(--text-scale, 170%);
 }
 
-/* Fixed-pixel chrome baseline so Sidebar & Topbar never truncate or wrap when content scales */
+/* Fixed-pixel chrome baseline proportional to 170% readable workspace */
 .chrome-safe {
-  font-size: 13px;
+  font-size: 15px;
 }
 .chrome-safe-xs {
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 html,
