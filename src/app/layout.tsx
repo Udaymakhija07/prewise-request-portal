@@ -17,9 +17,12 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Prewise Flow · Request Governance & Approval Portal',
+  title: 'Prewise Flow · Prewise Digital Governance Portal',
   description:
     'Enterprise request workflow platform with backend-enforced state transitions, RBAC, Zod validation, structured LLM intake extraction, and SHA-256 audit ledger.',
+  icons: {
+    icon: '/prewise-logo.jpg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

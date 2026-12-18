@@ -9,6 +9,7 @@ import {
   ChartNoAxesCombined,
   Clapperboard,
   Database,
+  ExternalLink,
   FilePlus2,
   GitBranch,
   Layers,
@@ -203,16 +204,28 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebarBody = (
     <div className="flex h-full flex-col justify-between p-3">
       <div className="space-y-5">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 px-2 py-1">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-xs font-bold tracking-tight text-white shadow-xs">
-            PF
-          </div>
-          <div>
-            <div className="text-sm font-bold leading-none text-ink">Prewise Flow</div>
-            <div className="mt-1 text-[11px] leading-none text-muted">Governance Desk</div>
-          </div>
-        </Link>
+        {/* Brand with Circular Prewise Digital Logo */}
+        <div className="space-y-1.5 px-1.5 py-1">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img
+              src="/prewise-logo.jpg"
+              alt="Prewise Digital logo"
+              className="size-10 shrink-0 rounded-full border border-line bg-white object-cover shadow-xs"
+            />
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold leading-none text-ink">Prewise Digital</div>
+              <div className="mt-1 truncate text-[11px] leading-none text-muted">Flow Governance Desk</div>
+            </div>
+          </Link>
+          <a
+            href="https://www.prewisedigital.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 pl-12 text-[10px] font-semibold text-primary hover:underline"
+          >
+            prewisedigital.com <ExternalLink className="size-2.5" />
+          </a>
+        </div>
 
         {/* Nav groups */}
         <div className="space-y-4">
@@ -566,7 +579,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <footer className="no-print border-t border-line bg-surface/60 py-3 text-xs text-muted">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-            <span>Prewise Flow · Controlled Request Governance</span>
+            <a
+              href="https://www.prewisedigital.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 font-medium text-ink hover:text-primary"
+            >
+              <img
+                src="/prewise-logo.jpg"
+                alt="Prewise Digital"
+                className="size-5 rounded-full border border-line bg-white object-cover"
+              />
+              <span>Prewise Digital · Controlled Request Governance</span>
+              <ExternalLink className="size-3 text-muted" />
+            </a>
             <span className="inline-flex items-center gap-2">
               <Badge tone="neutral">RBAC Enforced</Badge>
               <Badge tone="neutral">Zod Validated</Badge>
