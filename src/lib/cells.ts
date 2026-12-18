@@ -185,7 +185,7 @@ const INITIAL_VIDEOS: CellVideoBriefing[] = [
     presenterName: 'Neha Kapoor',
     status: 'Approved',
     reviewedByName: 'Rohan Sharma',
-    reviewRemarks: 'Replica lag metrics verified under 120ms; approved for e-Video library.',
+    reviewRemarks: 'Replica lag metrics verified under 120ms; approved for internal briefing library.',
     durationSec: 44,
     views: 31,
     achieved: 'Provisioned ap-south-1 analytical read-replica and isolated OLTP writes cleanly via PgBouncer transaction pooling.',

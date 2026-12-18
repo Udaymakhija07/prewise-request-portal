@@ -288,7 +288,7 @@ export default function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* Printable Verifiable A4 Governance Sheet (inspired by BBRD MIS Print Report) */}
+      {/* Printable Verifiable A4 Governance Sheet */}
       <Card className="print-sheet border-2 border-primary/40">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-gold pb-4">
           <div>

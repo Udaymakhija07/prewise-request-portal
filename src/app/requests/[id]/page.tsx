@@ -510,7 +510,7 @@ export default function RequestDetailPage() {
             )}
           </Card>
 
-          {/* Readiness Checklist Card (inspired by BBRD Work Checklists) */}
+          {/* Readiness Checklist Card */}
           <Card>
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">

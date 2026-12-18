@@ -239,7 +239,7 @@ export default function CellVideosPage() {
     <div className="space-y-6">
       <PageHeader
         title="Cell Video Briefings & Screen Demo Hub"
-        description="Monthly e-Video style executive briefings: what each cell achieved, where they fell short, and what comes next — with built-in screen recorder & Reviewer approval."
+        description="Monthly executive video briefings: what each cell achieved, where they fell short, and what comes next — with built-in screen recorder & Reviewer approval."
         actions={
           <Button size="sm" onClick={() => setShowCreate(true)}>
             <Plus className="size-3.5" /> Record / Upload Briefing

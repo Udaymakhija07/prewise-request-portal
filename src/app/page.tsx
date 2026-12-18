@@ -244,7 +244,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Crisp 3-Column Feature / KPI Strip (directly below Hero, ZOE layout) */}
+      {/* 3-Column Operational Metrics Strip */}
       <section className="grid gap-4 rounded-xl border border-line bg-surface p-2 sm:grid-cols-3 sm:divide-x sm:divide-line">
         <div className="flex flex-col items-center px-5 py-4 text-center">
           <div className="mb-2.5 flex size-10 items-center justify-center rounded-full bg-gold-soft text-[#a16207]">

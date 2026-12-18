@@ -50,7 +50,7 @@ export default function CellAnalyticsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Cell Goal & Video Analytics"
-        description="Cross-cell SMART goal attainment, briefing submission coverage, and e-Video engagement telemetry."
+        description="Cross-cell SMART goal attainment, briefing submission coverage, and internal video engagement telemetry."
         actions={
           <Link href="/cells/videos">
             <Button size="sm">
