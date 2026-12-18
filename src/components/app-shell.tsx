@@ -289,9 +289,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Full-Width Single-Row 58px Topbar */}
+        {/* Full-Width Single-Row 64px Topbar */}
         <header className="no-print chrome-safe sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="flex h-[58px] w-full items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
+          <div className="flex h-[64px] w-full items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
             <div className="flex min-w-0 items-center gap-[10px]">
               <button
                 type="button"
@@ -440,7 +440,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
 
               {/* Active User Switcher */}
-              <div className="flex h-[42px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[8px] border border-line bg-surface px-[10px]">
+              <div className="flex h-[48px] shrink-0 items-center gap-[10px] whitespace-nowrap rounded-full border border-line bg-surface py-[4px] pr-[12px] pl-[5px]">
                 {actor && <Avatar name={actor.name} size="xs" />}
                 <select
                   aria-label="Active User"
