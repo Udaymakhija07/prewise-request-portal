@@ -264,25 +264,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => stepTextScale(-10)}
-              disabled={textScale <= 80}
+              disabled={textScale <= 110}
               className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-surface-2 disabled:opacity-40"
             >
               A-
             </button>
             <button
               type="button"
-              onClick={() => setTextScale(100)}
+              onClick={() => setTextScale(150)}
               className={cx(
                 'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold',
-                textScale === 100 ? 'bg-primary text-primary-fg' : 'text-accent',
+                textScale === 150 ? 'bg-primary text-primary-fg' : 'text-accent',
               )}
             >
-              {textScale === 100 ? 'A' : `${textScale}%`}
+              {textScale === 150 ? 'A' : `${textScale}%`}
             </button>
             <button
               type="button"
               onClick={() => stepTextScale(10)}
-              disabled={textScale >= 150}
+              disabled={textScale >= 200}
               className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-surface-2 disabled:opacity-40"
             >
               A+
@@ -325,8 +325,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      {/* Desktop Fixed Sidebar */}
-      <aside className="no-print hidden w-60 shrink-0 border-r border-line bg-surface md:block">
+      {/* Desktop Fixed Sidebar (248px fixed px width + chrome-safe so zoom never squishes nav) */}
+      <aside className="no-print chrome-safe hidden w-[248px] shrink-0 border-r border-line bg-surface md:block">
         <div className="sticky top-0 h-dvh overflow-y-auto">{sidebarBody}</div>
       </aside>
 
@@ -363,16 +363,16 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
 
               <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-                {/* Incremental A- / A / A+ Text Size Switcher (80%..150% in 10% steps) */}
+                {/* Incremental A- / A / A+ Text Size Switcher (110%..200%, Base A = 150%) */}
                 <div
                   role="group"
-                  aria-label="Text size controls (80% to 150%)"
+                  aria-label="Text size controls (110% to 200%, base 150%)"
                   className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5"
                 >
                   <button
                     type="button"
-                    title={`Decrease text size (${Math.max(80, textScale - 10)}%)`}
-                    disabled={textScale <= 80}
+                    title={`Decrease text size (${Math.max(110, textScale - 10)}%)`}
+                    disabled={textScale <= 110}
                     onClick={() => stepTextScale(-10)}
                     className="cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -380,20 +380,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </button>
                   <button
                     type="button"
-                    title="Reset text size to 100%"
-                    aria-pressed={textScale === 100}
-                    onClick={() => setTextScale(100)}
+                    title="Default text size (A = 150%)"
+                    aria-pressed={textScale === 150}
+                    onClick={() => setTextScale(150)}
                     className={cx(
                       'cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none transition',
-                      textScale === 100 ? 'bg-primary text-primary-fg' : 'text-accent hover:bg-surface-2',
+                      textScale === 150 ? 'bg-primary text-primary-fg' : 'text-accent hover:bg-surface-2',
                     )}
                   >
-                    {textScale === 100 ? 'A' : `A · ${textScale}%`}
+                    {textScale === 150 ? 'A' : `A · ${textScale}%`}
                   </button>
                   <button
                     type="button"
-                    title={`Increase text size (${Math.min(150, textScale + 10)}%)`}
-                    disabled={textScale >= 150}
+                    title={`Increase text size (${Math.min(200, textScale + 10)}%)`}
+                    disabled={textScale >= 200}
                     onClick={() => stepTextScale(10)}
                     className="cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
                   >

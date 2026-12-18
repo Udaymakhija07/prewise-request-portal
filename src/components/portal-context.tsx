@@ -33,6 +33,10 @@ interface PortalContextValue {
 
 const PortalContext = createContext<PortalContextValue | null>(null);
 
+const DEFAULT_TEXT_SCALE = 150;
+const MIN_TEXT_SCALE = 110;
+const MAX_TEXT_SCALE = 200;
+
 export function PortalProvider({ children }: { children: ReactNode }) {
   const [actor, setActor] = useState<User | null>(null);
   const [users, setUsers] = useState<User[]>([]);
@@ -40,7 +44,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [loadingSession, setLoadingSession] = useState(true);
   const [theme, setThemeState] = useState<'light' | 'dark'>('light');
   const [classicMode, setClassicModeState] = useState(false);
-  const [textScale, setTextScaleState] = useState<number>(100);
+  const [textScale, setTextScaleState] = useState<number>(DEFAULT_TEXT_SCALE);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -81,8 +85,8 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem('prewise-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
-    const savedScale = Number(localStorage.getItem('prewise-scale'));
-    if (Number.isFinite(savedScale) && savedScale >= 80 && savedScale <= 150) {
+    const savedScale = Number(localStorage.getItem('prewise-scale-v2'));
+    if (Number.isFinite(savedScale) && savedScale >= MIN_TEXT_SCALE && savedScale <= MAX_TEXT_SCALE) {
       setTextScaleState(Math.round(savedScale / 10) * 10);
     }
     if (localStorage.getItem('prewise-classic') === 'true') setClassicModeState(true);
@@ -100,7 +104,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.style.setProperty('--text-scale', `${textScale}%`);
-    localStorage.setItem('prewise-scale', String(textScale));
+    localStorage.setItem('prewise-scale-v2', String(textScale));
   }, [textScale]);
 
   const switchUser = useCallback(
@@ -137,12 +141,12 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTextScale = useCallback((s: number) => {
-    const clamped = Math.max(80, Math.min(150, Math.round(s / 10) * 10));
+    const clamped = Math.max(MIN_TEXT_SCALE, Math.min(MAX_TEXT_SCALE, Math.round(s / 10) * 10));
     setTextScaleState(clamped);
   }, []);
 
   const stepTextScale = useCallback((delta: number) => {
-    setTextScaleState((prev) => Math.max(80, Math.min(150, prev + delta)));
+    setTextScaleState((prev) => Math.max(MIN_TEXT_SCALE, Math.min(MAX_TEXT_SCALE, prev + delta)));
   }, []);
 
   return (

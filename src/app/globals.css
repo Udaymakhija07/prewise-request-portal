@@ -3,62 +3,62 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Crafted Indigo + Slate Governance Palette:
- * High-clarity alabaster canvas (#f8fafc), pure crisp panels (#ffffff),
- * hairline borders (#e2e8f0), authoritative navy-indigo (#0b3c75),
- * and restrained saffron-amber (#d97706) strictly for status markers and focus rings.
+ * Retro-Industrial Technical Palette (Normal Default):
+ * Warm Sage Olive canvas (#b9c1aa), crisp technical Cream-Stone surfaces (#f4f5ef),
+ * sharp matte Charcoal ink (#161913), Signal Safety Orange (#df4e16) CTAs,
+ * and Chartreuse Acid Lime (#739e14) verified/telemetry accents.
  */
 :root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --primary: #0b3c75;
+  --bg: #b9c1aa;
+  --surface: #f4f5ef;
+  --surface-2: #e4e8da;
+  --ink: #161913;
+  --muted: #4b5243;
+  --line: #8f9880;
+  --primary: #df4e16;
   --primary-fg: #ffffff;
-  --primary-soft: #eef4fb;
-  --accent: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --gold: #d97706;
-  --gold-soft: #fffbeb;
-  --gold-ink: #b45309;
-  --ok: #059669;
-  --ok-soft: #ecfdf5;
-  --warn: #d97706;
-  --warn-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --elevated-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.03);
+  --primary-soft: #fdebe3;
+  --accent: #1d2419;
+  --accent-soft: #dce3d1;
+  --gold: #739e14;
+  --gold-soft: #edf5d8;
+  --gold-ink: #3f5c06;
+  --ok: #5e8c12;
+  --ok-soft: #e8f3d4;
+  --warn: #c46a08;
+  --warn-soft: #fef0db;
+  --danger: #c82d1d;
+  --danger-soft: #fbe5e2;
+  --elevated-shadow: 0 2px 0 0 rgb(22 25 19 / 0.14);
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #0b0f17;
-  --surface: #111827;
-  --surface-2: #1e293b;
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
-  --line: #273244;
-  --primary: #60a5fa;
-  --primary-fg: #0b1220;
-  --primary-soft: #172554;
-  --accent: #60a5fa;
-  --accent-soft: #172554;
-  --gold: #f59e0b;
-  --gold-soft: #451a03;
-  --gold-ink: #fbbf24;
-  --ok: #34d399;
-  --ok-soft: #064e3b;
-  --warn: #fbbf24;
-  --warn-soft: #451a03;
+  --bg: #121510;
+  --surface: #1b2017;
+  --surface-2: #252b20;
+  --ink: #eef1e6;
+  --muted: #9da692;
+  --line: #384130;
+  --primary: #f06026;
+  --primary-fg: #ffffff;
+  --primary-soft: #431d0c;
+  --accent: #a6d62e;
+  --accent-soft: #263314;
+  --gold: #a6d62e;
+  --gold-soft: #263314;
+  --gold-ink: #c6ef5b;
+  --ok: #92cf24;
+  --ok-soft: #1f2e0d;
+  --warn: #f59e0b;
+  --warn-soft: #422706;
   --danger: #f87171;
   --danger-soft: #450a0a;
-  --elevated-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.35);
+  --elevated-shadow: 0 2px 0 0 rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
-/* Classic Government / High-Contrast Sandstone & Deep Navy Look (inspired by BBRD GIGW theme) */
+/* Classic Government / High-Contrast Sandstone & Deep Navy Look (GIGW option) */
 [data-classic='true']:not([data-theme='dark']) {
   --bg: #f4efe6;
   --surface: #fffdf9;
@@ -67,15 +67,20 @@
   --muted: #525866;
   --line: #d6cdbc;
   --primary: #0f3a6d;
+  --primary-fg: #ffffff;
   --primary-soft: #e6eef7;
   --accent: #0f4c81;
+  --accent-soft: #e6eef7;
   --gold: #c96f00;
   --gold-soft: #fef3c7;
   --gold-ink: #92400e;
-}
-
-[data-classic='true'] .card-elevated {
-  box-shadow: none;
+  --ok: #059669;
+  --ok-soft: #ecfdf5;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --elevated-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.06);
 }
 
 @theme inline {
@@ -104,10 +109,10 @@
 }
 
 html {
-  font-size: var(--text-scale, 100%);
+  font-size: var(--text-scale, 150%);
 }
 
-/* Keeps navigation chrome aligned and prevents line-wrap overflow even at 150% text scale */
+/* Keeps navigation chrome crisp and non-wrapping even when content scales 110%-200% */
 .chrome-safe {
   font-size: 13px;
 }
@@ -160,7 +165,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -182,7 +187,7 @@ body {
     color: #000000 !important;
   }
   .print-sheet {
-    border: 2px double #0b3c75 !important;
+    border: 2px double #161913 !important;
     box-shadow: none !important;
     padding: 20px !important;
   }
