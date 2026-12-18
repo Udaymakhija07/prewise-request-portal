@@ -23,13 +23,15 @@ Designed to run **locally with zero external infrastructure** (built-in in-memor
   - Uses OpenAI (`OPENAI_API_KEY`) or Gemini (`GEMINI_API_KEY`) when configured, with an automatic deterministic heuristic fallback offline.
 - **Tamper-Evident Audit Trail:**
   - Every creation, draft edit, submission, approval, rejection, and cancellation appends an immutable event with a **SHA-256 hash chain** (`prevHash → hash`), verified live on `/audit` and `/api/health`.
-- **Responsive Enterprise UI:**
-  - Executive **Governance Dashboard** (`/`) with role-aware action readiness, KPI overview cards, status pipeline, and dismissible governance banner.
-  - **Requests Workspace** (`/requests`) with status tabs, search, priority/category filters, and clickable rows.
-  - **Pre-Submission Checklists & Discussion Thread** (`/requests/:id`) with locked checklist enforcement once submitted, audit-logged comments, and subtle confetti confirmation on approval/submission.
-  - **MIS Analytics & Verifiable A4 Reports** (`/analytics` & `/verify`) with SVG Donut/Bar visualizations, CSV export, and SHA-256 verifiable printed report codes (`PW-...`).
-  - **Notification Center & Global Header Search** in the formal Indigo & Gold layered shell (`A- / A / A+`, `Classic look`, Light/Dark themes).
-  - **Interactive Workflow & RBAC Lab** (`/workflow`) to fire live `x-user-id` transition requests against the backend and inspect exact HTTP error responses.
+- **Responsive Operations UI:**
+  - **Operations & Approval Workbench** (`/`) with Obsidian & Gold split hero, live governance metrics, inline Reviewer approvals, and right slide-over inspect drawer.
+  - **Personal Action Center** (`/my-work`) for Creators (drafts, rejected rework with 1-click clone) and Reviewers (SLA-sorted approval queue & verification checklists).
+  - **Requests Workspace** (`/requests`) supporting List Table + 5-column Kanban Board views, Overdue SLA filter, and multi-select **Batch Governance Actions**.
+  - **Structured AI Intake & Checklists** (`/requests/new` & `/requests/:id`) with risk/compliance classification, verification checklist builder (locked after submission), audit-logged comments, and printable dossiers.
+  - **Operational Cells & Monthly Video Briefings** (`/cells`, `/cells/videos`, `/cells/analytics`) with 3-part briefing summaries, interactive chapter video player, in-browser screen recorder/uploader, and Reviewer approval gate.
+  - **MIS Analytics, Team KPIs, Org Hierarchy & Verifiable Reports** (`/analytics`, `/performance`, `/hierarchy`, `/verify`) with weighted KPI breakdown, Hall of Fame, CSV export, and SHA-256 verifiable printed report codes (`PW-...`).
+  - **Workflow State & Policy Lab** (`/workflow`) with interactive state-machine diagram and live `x-user-id` guardrail testing.
+  - **Accessibility & Command Navigation:** Collapsible left rail (`[`), global `⌘K` Command Palette, incremental `A- / A / A+` scaling (`130%`–`220%`), and Light/Dark modes.
 
 ---
 
@@ -97,16 +99,24 @@ src/
 │   ├── workflow.ts         # Centralized status transition validator + SHA-256 audit chain verifier
 │   ├── extractor.ts        # OpenAI / Gemini / heuristic structured request extractor
 │   ├── store.ts            # Storage adapter (In-Memory default + PostgreSQL/Supabase auto-switch)
-│   ├── seed-data.ts        # Seeded Creators, Reviewers, and 5 realistic sample requests
+│   ├── seed-data.ts        # Seeded Creators, Reviewers, and 9 realistic sample requests
+│   ├── performance.ts      # Weighted Creator/Reviewer KPI scoring & Hall of Fame engine
+│   ├── cells.ts            # Operational Cells directory & Reviewer-gated video briefings
 │   ├── request-service.ts  # Business logic layer decoupled from Next.js HTTP handlers
 │   ├── auth.ts             # Actor resolution via x-user-id header or session cookie
 │   └── http.ts             # Shared API error formatter & Zod error mapper
 ├── app/
-│   ├── api/                # REST API route handlers (Next.js App Router)
-│   ├── page.tsx            # Governance Dashboard
-│   ├── requests/           # Requests list, New Request + AI Intake, Request Detail
-│   ├── workflow/           # Workflow & RBAC Lab (live guardrail tester)
-│   └── audit/              # Global SHA-256 Audit Ledger
+│   ├── api/                # REST API route handlers (requests, batch, clone, cells, performance, analytics)
+│   ├── page.tsx            # Operations Dashboard & Quick Action Table
+│   ├── my-work/            # Role-personalized Action Center
+│   ├── requests/           # Requests list/Kanban, New Request + AI Intake, Request Detail
+│   ├── cells/              # Cells directory, Monthly Video Briefings, Cell Analytics
+│   ├── analytics/          # MIS Analytics & Printable A4 Reports
+│   ├── performance/        # Team KPI Leaderboard & Hall of Fame
+│   ├── hierarchy/          # Org Hierarchy & Escalation SLA Matrix
+│   ├── workflow/           # Workflow State Diagram & Policy Lab
+│   ├── audit/              # Global SHA-256 Audit Ledger
+│   └── verify/             # Public Verifiable MIS Report Checker
 └── components/             # Reusable UI primitives, theme/persona context, AppShell
 ```
 
@@ -123,8 +133,12 @@ src/
 | `GET /api/requests/:id` | Fetch request details, allowed transitions for current actor, and audit chain status |
 | `PATCH /api/requests/:id` | Update `Draft` fields (owning `Creator` only) |
 | `POST /api/requests/:id/transition` | Execute controlled transition (`Submitted`, `Approved`, `Rejected`, `Cancelled`) |
-| `POST /api/requests/extract` | Extract structured request fields from unstructured text |
-| `POST /api/demo/reset` | Reset workspace back to the initial 5 seeded requests |
+| `POST /api/requests/extract` | Extract structured request fields, risk tier & compliance flags from raw text |
+| `POST /api/requests/batch-transition` | Batch Submit / Approve / Reject with per-item RBAC enforcement |
+| `POST /api/requests/:id/clone` | Clone an existing request into a fresh Creator Draft |
+| `GET /api/performance` | Compute weighted Creator & Reviewer KPI leaderboard and Hall of Fame |
+| `GET /api/cells` / `GET/POST /api/cells/videos` | Operational Cells directory & Reviewer-gated Cell briefing videos |
+| `POST /api/demo/reset` | Reset workspace back to the initial 9 seeded requests and 5 cells |
 
 ### Example RBAC & Transition Verification via `curl`
 

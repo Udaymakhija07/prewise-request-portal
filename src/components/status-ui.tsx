@@ -43,6 +43,13 @@ export function RoleBadge({ role }: { role: Role }) {
   return <Badge tone={role === 'Reviewer' ? 'gold' : 'accent'}>{role}</Badge>;
 }
 
+const AVATAR_PHOTOS: Record<string, string> = {
+  'aarav mehta': '/avatars/aarav.jpg',
+  'neha kapoor': '/avatars/neha.jpg',
+  'rohan sharma': '/avatars/rohan.jpg',
+  'priya nair': '/avatars/priya.jpg',
+};
+
 const AVATAR_PALETTE = [
   'bg-primary text-white',
   'bg-ok text-white',
@@ -51,6 +58,18 @@ const AVATAR_PALETTE = [
 ];
 
 export function Avatar({ name, size = 'sm' }: { name: string; size?: 'xs' | 'sm' | 'md' }) {
+  const photo = AVATAR_PHOTOS[name.trim().toLowerCase()];
+  const sz = size === 'xs' ? 'size-6 text-[9px]' : size === 'md' ? 'size-10 text-xs' : 'size-7 text-[10px]';
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt={name}
+        title={name}
+        className={cx('inline-block shrink-0 rounded-full border border-[#eab308]/45 object-cover object-top shadow-2xs', sz)}
+      />
+    );
+  }
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -59,7 +78,6 @@ export function Avatar({ name, size = 'sm' }: { name: string; size?: 'xs' | 'sm'
     .join('');
   const hash = name.split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
   const bg = AVATAR_PALETTE[hash % AVATAR_PALETTE.length];
-  const sz = size === 'xs' ? 'size-5 text-[9px]' : size === 'md' ? 'size-8 text-xs' : 'size-6 text-[10px]';
   return (
     <span
       title={name}

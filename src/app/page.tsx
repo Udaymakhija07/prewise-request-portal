@@ -127,18 +127,18 @@ export default function DashboardPage() {
           {/* Left Copy Column */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wide text-zinc-300">
-              <span className="h-2 w-2 rounded-full bg-[#eab308]" />
+              <Avatar name={actor.name} size="xs" />
               <span>
                 {actor.name} · {actor.designation} ({actor.department})
               </span>
             </div>
 
             <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl xl:text-[2.6rem]">
-              Streamline Approval Confidence &amp; Operational Governance
+              Structured Request Intake &amp; Approval Governance
             </h1>
 
             <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">
-              Structured AI intake extraction, role-enforced lifecycle decisions, live team KPIs, and cryptographic SHA-256 verification — unified in one full-width executive workbench.
+              Convert unstructured notes into validated operational requests, enforce Creator/Reviewer lifecycle approvals, track SLA performance, and verify every transition on a tamper-evident SHA-256 ledger.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
