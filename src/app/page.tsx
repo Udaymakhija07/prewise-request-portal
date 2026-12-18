@@ -24,7 +24,7 @@ type FeedEvent = AuditEvent & { requestCode: string; requestTitle: string };
 type WorkbenchTab = 'queue' | 'all' | 'urgent' | 'overdue';
 
 export default function DashboardPage() {
-  const { actor, notify, bumpData, dataVersion } = usePortal();
+  const { actor, users, switchUser, notify, bumpData, dataVersion } = usePortal();
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,6 +173,38 @@ export default function DashboardPage() {
                 <Download className="size-3.5" /> Export CSV
               </a>
             </div>
+
+            {/* Interactive Team & Signatories Portrait Strip */}
+            {users.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-white/10">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Team</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {users.map((u) => {
+                    const isActive = actor.id === u.id;
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => void switchUser(u.id)}
+                        title={`Switch to ${u.name} (${u.role})`}
+                        className={cx(
+                          'flex cursor-pointer items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-left transition',
+                          isActive
+                            ? 'border-[#eab308] bg-white/10 text-white'
+                            : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/30 hover:text-white',
+                        )}
+                      >
+                        <Avatar name={u.name} size="xs" />
+                        <div className="leading-tight">
+                          <div className="text-[11px] font-semibold">{u.name.split(' ')[0]}</div>
+                          <div className="text-[10px] text-zinc-400">{u.role}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right Signature Gold-Circle Telemetry Emblem */}

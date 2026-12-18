@@ -61,17 +61,17 @@ export function Avatar({ name, size = 'sm' }: { name: string; size?: 'xs' | 'sm'
   const photo = AVATAR_PHOTOS[name.trim().toLowerCase()];
   const sz =
     size === 'xs'
-      ? 'h-[40px] w-[40px] text-xs'
+      ? 'h-[48px] w-[48px] text-xs'
       : size === 'md'
-        ? 'h-[76px] w-[76px] text-base'
-        : 'h-[52px] w-[52px] text-sm';
+        ? 'h-[96px] w-[96px] text-lg'
+        : 'h-[64px] w-[64px] text-sm';
   if (photo) {
     return (
       <img
         src={photo}
         alt={name}
         title={name}
-        className={cx('inline-block shrink-0 rounded-full border-2 border-[#eab308]/75 bg-zinc-900 object-cover object-top shadow-sm', sz)}
+        className={cx('inline-block shrink-0 rounded-full border-2 border-[#eab308]/85 bg-zinc-900 object-cover object-top shadow-sm', sz)}
       />
     );
   }
