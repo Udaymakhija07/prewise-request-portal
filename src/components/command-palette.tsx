@@ -158,7 +158,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         {
           id: 'act-scale-up',
           group: 'Accessibility',
-          label: `Increase Text Size (A+ · next ${Math.min(200, textScale + 10)}%)`,
+          label: `Increase Text Size (A+ · next ${Math.min(220, textScale + 10)}%)`,
           run: () => {
             stepTextScale(10);
             onClose();
@@ -167,9 +167,9 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         {
           id: 'act-scale-reset',
           group: 'Accessibility',
-          label: 'Reset Text Size to Default (A · 140%)',
+          label: 'Reset Text Size to Default (A · 160%)',
           run: () => {
-            setTextScale(140);
+            setTextScale(160);
             onClose();
           },
         },

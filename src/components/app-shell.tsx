@@ -350,20 +350,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 <button
                   type="button"
-                  title="Default readable size (A = 140%)"
-                  aria-pressed={textScale === 140}
-                  onClick={() => setTextScale(140)}
+                  title="Default readable size (A = 160%)"
+                  aria-pressed={textScale === 160}
+                  onClick={() => setTextScale(160)}
                   className={cx(
                     'cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none transition',
-                    textScale === 140 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
+                    textScale === 160 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
                   )}
                 >
-                  {textScale === 140 ? 'A' : `${textScale}%`}
+                  {textScale === 160 ? 'A' : `${textScale}%`}
                 </button>
                 <button
                   type="button"
-                  title={`Increase text size (${Math.min(200, textScale + 10)}%)`}
-                  disabled={textScale >= 200}
+                  title={`Increase text size (${Math.min(220, textScale + 10)}%)`}
+                  disabled={textScale >= 220}
                   onClick={() => stepTextScale(10)}
                   className="cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none text-muted transition hover:bg-surface hover:text-ink disabled:opacity-40"
                 >
