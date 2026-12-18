@@ -15,13 +15,14 @@ import {
 
 export const cx = clsx;
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ok';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ok' | 'gold';
 const VARIANT: Record<Variant, string> = {
-  primary: 'btn-teal-primary hover:opacity-92 shadow-xs',
+  primary: 'bg-primary text-primary-fg hover:opacity-90',
+  gold: 'bg-[#eab308] text-[#09090b] font-semibold hover:bg-[#facc15]',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-2',
   ghost: 'text-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'bg-danger text-white hover:opacity-92',
-  ok: 'bg-ok text-white hover:opacity-92',
+  danger: 'bg-danger text-white hover:opacity-90',
+  ok: 'bg-ok text-white hover:opacity-90',
 };
 
 export function Button({
@@ -42,8 +43,8 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       className={cx(
-        'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' ? 'h-8 px-3 text-xs' : 'h-9 px-3.5 text-sm',
+        'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
+        size === 'sm' ? 'h-8 px-3.5 text-xs' : 'h-9 px-4 text-sm',
         VARIANT[variant],
         className,
       )}

@@ -5,17 +5,19 @@ import {
   ArrowRight,
   CheckCircle2,
   Clapperboard,
+  Clock3,
   Download,
   FilePlus2,
-  Sparkles,
+  ShieldCheck,
+  TrendingUp,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { confettiBurst } from '@/components/celebrate';
 import { usePortal } from '@/components/portal-context';
 import { RequestQuickDrawer } from '@/components/request-drawer';
 import { Avatar, DueBadge, formatUsd, PriorityBadge, relativeTime, StatusBadge } from '@/components/status-ui';
-import { Alert, Button, cx, Empty, PageHeader, Spinner, Table, Td, Th } from '@/components/ui';
+import { Alert, Button, cx, Empty, Spinner, Table, Td, Th } from '@/components/ui';
 import { CATEGORIES, type AuditEvent, type DashboardMetrics, type WorkflowRequest } from '@/lib/types';
 
 type FeedEvent = AuditEvent & { requestCode: string; requestTitle: string };
@@ -110,7 +112,7 @@ export default function DashboardPage() {
   const recentFeed: FeedEvent[] = requests
     .flatMap((r) => r.events.map((ev) => ({ ...ev, requestCode: r.code, requestTitle: r.title })))
     .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 7);
+    .slice(0, 6);
 
   const maxCat = Math.max(1, ...CATEGORIES.map((c) => metrics.byCategory[c]));
   const urgentPendingCount = requests.filter(
@@ -119,136 +121,145 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Good day, ${actor.name.split(' ')[0]}`}
-        description={`${actor.designation} · ${actor.department}`}
-        actions={
-          <>
-            <Link href="/my-work">
-              <Button variant="secondary" size="sm">
+      {/* Editorial Obsidian & Gold Split Hero Banner (inspired by ZOE Communications showcase) */}
+      <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#0a0a0c] text-white">
+        <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
+          {/* Left Copy Column */}
+          <div className="space-y-4 lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wide text-zinc-300">
+              <span className="h-2 w-2 rounded-full bg-[#eab308]" />
+              <span>
+                {actor.name} · {actor.designation} ({actor.department})
+              </span>
+            </div>
+
+            <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+              Streamline Approval Confidence &amp; Operational Governance
+            </h1>
+
+            <p className="max-w-xl text-sm leading-relaxed text-zinc-300">
+              Structured AI intake extraction, role-enforced lifecycle decisions, live team KPIs, and cryptographic SHA-256 verification — unified in one calm executive workbench.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {actor.role === 'Creator' ? (
+                <Link
+                  href="/requests/new"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[#eab308] px-5 text-xs font-bold text-[#09090b] transition hover:bg-[#facc15]"
+                >
+                  <FilePlus2 className="size-4" />
+                  Create Request
+                </Link>
+              ) : (
+                <Link
+                  href="/my-work"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[#eab308] px-5 text-xs font-bold text-[#09090b] transition hover:bg-[#facc15]"
+                >
+                  Review Queue ({metrics.byStatus.Submitted})
+                </Link>
+              )}
+
+              <Link
+                href="/my-work"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/30 bg-transparent px-5 text-xs font-semibold text-white transition hover:border-white/60 hover:bg-white/10"
+              >
                 My Workspace
-              </Button>
-            </Link>
-            <a
-              href="/api/analytics?format=csv"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink transition hover:bg-surface-2"
-            >
-              <Download className="size-3.5" /> Export CSV
-            </a>
-            {actor.role === 'Creator' && (
-              <Link href="/requests/new">
-                <Button size="sm">
-                  <FilePlus2 className="size-3.5" /> New Request
-                </Button>
               </Link>
-            )}
-          </>
-        }
-      />
 
-      {/* Ramp / Stripe Style Unified North-Star Metric Rail */}
-      <section className="grid grid-cols-1 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-2 sm:divide-x lg:grid-cols-4 lg:divide-y-0">
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">
-              {isReviewer ? 'Awaiting Sign-Off' : 'Active Pipeline'}
-            </span>
-            <span className="h-2 w-2 rounded-full bg-accent" />
+              <a
+                href="/api/analytics?format=csv"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/20 px-4 text-xs font-medium text-zinc-300 transition hover:text-white"
+              >
+                <Download className="size-3.5" /> Export CSV
+              </a>
+            </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums text-ink">
-              {isReviewer ? metrics.byStatus.Submitted : queueRequests.length}
-            </span>
-            {/* Minimal micro-sparkline */}
-            <svg viewBox="0 0 64 20" className="h-5 w-16 text-accent" aria-hidden>
-              <polyline
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points="2,16 14,13 26,15 38,8 50,10 62,4"
-              />
-            </svg>
-          </div>
-          <p className="mt-1 text-xs text-muted">
-            {urgentPendingCount} high/critical priority · {overdueRequests.length} overdue
-          </p>
-        </div>
 
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Total Tracked Volume</span>
-            <span className="h-2 w-2 rounded-full bg-ink/40" />
+          {/* Right Signature Gold-Circle Telemetry Emblem */}
+          <div className="relative flex items-center justify-center lg:col-span-5">
+            <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
+              {/* Signature Warm Gold Circular Backdrop */}
+              <div className="absolute inset-0 rounded-full bg-[#eab308]/90" />
+              {/* Monochrome Architectural Telemetry Overlay Card */}
+              <div className="relative z-10 w-[92%] rounded-xl border border-zinc-700/80 bg-[#141417]/95 p-4 text-white shadow-xl backdrop-blur">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2 text-[11px] font-medium text-zinc-400">
+                  <span>LIVE GOVERNANCE PULSE</span>
+                  <span className="font-mono text-[#eab308]">{metrics.total} TOTAL</span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-zinc-400">Approval Yield</div>
+                    <div className="mt-0.5 font-mono text-2xl font-bold text-white">
+                      {metrics.approvalRatePct !== null ? `${metrics.approvalRatePct}%` : '—'}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-zinc-400">Median SLA</div>
+                    <div className="mt-0.5 font-mono text-2xl font-bold text-[#eab308]">
+                      {metrics.avgTurnaroundHours !== null ? `${metrics.avgTurnaroundHours}h` : '—'}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-zinc-300">
+                  <span>Scope: {formatUsd(metrics.totalEstimatedCostUsd)}</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-400">
+                    <ShieldCheck className="size-3.5" /> {metrics.auditIntegrity.totalEvents} sealed
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums text-ink">{metrics.total}</span>
-            <span className="font-mono text-xs text-muted">{formatUsd(metrics.totalEstimatedCostUsd)}</span>
-          </div>
-          <p className="mt-1 text-xs text-muted">
-            {metrics.byStatus.Draft} draft · {metrics.byStatus.Cancelled} cancelled
-          </p>
-        </div>
-
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Approval Yield</span>
-            <span className="h-2 w-2 rounded-full bg-ok" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums text-ink">
-              {metrics.approvalRatePct !== null ? `${metrics.approvalRatePct}%` : '—'}
-            </span>
-            <svg viewBox="0 0 64 20" className="h-5 w-16 text-ok" aria-hidden>
-              <polyline
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points="2,15 16,12 28,11 40,7 52,5 62,3"
-              />
-            </svg>
-          </div>
-          <p className="mt-1 text-xs text-muted">
-            {metrics.byStatus.Approved} approved · {metrics.byStatus.Rejected} rejected
-          </p>
-        </div>
-
-        <div className="p-4 sm:p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Median SLA Turnaround</span>
-            <span className="h-2 w-2 rounded-full bg-ok" />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between gap-2">
-            <span className="text-3xl font-semibold tracking-tight tabular-nums text-ink">
-              {metrics.avgTurnaroundHours !== null ? `${metrics.avgTurnaroundHours}h` : '—'}
-            </span>
-            <span className="font-mono text-xs text-ok">{metrics.auditIntegrity.totalEvents} events</span>
-          </div>
-          <p className="mt-1 text-xs text-muted">SHA-256 chain integrity verified</p>
         </div>
       </section>
 
-      {/* Attio / Ramp Contextual Inline Brief Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface-2/60 px-4 py-2.5 text-xs">
-        <div className="flex items-center gap-2.5 text-ink">
-          <Sparkles className="size-4 shrink-0 text-accent" />
-          <span>
-            <strong>Operational Summary:</strong> {metrics.byStatus.Submitted} requests awaiting review ({urgentPendingCount} urgent)
-            {overdueRequests.length > 0 ? ` · ${overdueRequests.length} past target SLA` : ' · All open items within SLA window'} ·{' '}
-            <span className="text-muted">Tracked scope {formatUsd(metrics.totalEstimatedCostUsd)}</span>
-          </span>
+      {/* Crisp 3-Column Feature / KPI Strip (directly below Hero, ZOE layout) */}
+      <section className="grid gap-4 rounded-xl border border-line bg-surface p-2 sm:grid-cols-3 sm:divide-x sm:divide-line">
+        <div className="flex flex-col items-center px-5 py-4 text-center">
+          <div className="mb-2.5 flex size-10 items-center justify-center rounded-full bg-gold-soft text-[#a16207]">
+            <Clock3 className="size-5" />
+          </div>
+          <div className="font-mono text-2xl font-bold tabular-nums text-ink">
+            {isReviewer ? metrics.byStatus.Submitted : queueRequests.length}
+          </div>
+          <h2 className="mt-1 text-sm font-semibold text-ink">
+            {isReviewer ? 'Requests Awaiting Decision' : 'Active Pipeline Items'}
+          </h2>
+          <p className="mt-1 text-xs text-muted">
+            {urgentPendingCount} high/critical priority · {overdueRequests.length} overdue SLA
+          </p>
         </div>
-        <Link href="/my-work" className="inline-flex items-center gap-1 font-semibold text-accent hover:underline">
-          Open My Workspace <ArrowRight className="size-3.5" />
-        </Link>
-      </div>
 
-      {/* Primary Actionable Data Table (Stripe / Ramp Centerpiece) */}
+        <div className="flex flex-col items-center px-5 py-4 text-center">
+          <div className="mb-2.5 flex size-10 items-center justify-center rounded-full bg-gold-soft text-[#a16207]">
+            <TrendingUp className="size-5" />
+          </div>
+          <div className="font-mono text-2xl font-bold tabular-nums text-ink">
+            {formatUsd(metrics.totalEstimatedCostUsd)}
+          </div>
+          <h2 className="mt-1 text-sm font-semibold text-ink">Managed Scope &amp; Throughput</h2>
+          <p className="mt-1 text-xs text-muted">
+            {metrics.byStatus.Approved} approved · {metrics.byStatus.Draft} active drafts
+          </p>
+        </div>
+
+        <div className="flex flex-col items-center px-5 py-4 text-center">
+          <div className="mb-2.5 flex size-10 items-center justify-center rounded-full bg-gold-soft text-[#a16207]">
+            <ShieldCheck className="size-5" />
+          </div>
+          <div className="font-mono text-2xl font-bold tabular-nums text-ink">
+            {metrics.auditIntegrity.valid ? '100% Verified' : 'Alert'}
+          </div>
+          <h2 className="mt-1 text-sm font-semibold text-ink">Cryptographic Audit Integrity</h2>
+          <p className="mt-1 text-xs text-muted">
+            {metrics.auditIntegrity.totalEvents} tamper-evident SHA-256 chain events
+          </p>
+        </div>
+      </section>
+
+      {/* Primary Actionable Ledger Table */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-line bg-surface-2/60 p-0.5">
+          <div className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-surface-2 p-1">
             {(
               [
                 { id: 'queue', label: isReviewer ? `Review Queue (${queueRequests.length})` : `My Active (${queueRequests.length})` },
@@ -262,8 +273,8 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={cx(
-                  'cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition',
-                  tab === t.id ? 'bg-surface text-ink shadow-2xs border border-line' : 'text-muted hover:text-ink',
+                  'cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition',
+                  tab === t.id ? 'bg-[#0a0a0c] text-white dark:bg-[#eab308] dark:text-[#09090b]' : 'text-muted hover:text-ink',
                 )}
               >
                 {t.label}
@@ -272,7 +283,7 @@ export default function DashboardPage() {
           </div>
 
           <Link href="/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-accent">
-            Full Ledger &amp; Kanban <ArrowRight className="size-3.5" />
+            Full Table &amp; Kanban <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
@@ -300,7 +311,7 @@ export default function DashboardPage() {
                   <tr
                     key={r.id}
                     onClick={() => setDrawerId(r.id)}
-                    className="cursor-pointer transition hover:bg-surface-2/60"
+                    className="cursor-pointer transition hover:bg-surface-2/70"
                   >
                     <Td>
                       <div className="font-semibold text-ink">{r.title}</div>
@@ -325,7 +336,7 @@ export default function DashboardPage() {
                         <div className="flex items-center gap-2 text-xs">
                           <div className="h-1.5 w-14 overflow-hidden rounded-full bg-surface-2">
                             <div
-                              className="h-full rounded-full bg-ok"
+                              className="h-full rounded-full bg-[#eab308]"
                               style={{ width: `${Math.round((chkDone / chkTotal) * 100)}%` }}
                             />
                           </div>
@@ -348,7 +359,7 @@ export default function DashboardPage() {
                         {canInlineApprove && (
                           <Button
                             size="sm"
-                            variant="ok"
+                            variant="gold"
                             loading={approvingId === r.id}
                             onClick={() => void quickApprove(r)}
                           >
@@ -368,12 +379,12 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Architectural Bottom Split: Activity Ledger (3 cols) + Breakdown Matrix (2 cols) */}
+      {/* Bottom Split: Live Event Stream + Category Distribution */}
       <section className="grid gap-6 lg:grid-cols-5">
-        <div className="rounded-lg border border-line bg-surface p-5 lg:col-span-3">
+        <div className="rounded-xl border border-line bg-surface p-5 lg:col-span-3">
           <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2">
-              <Activity className="size-4 text-muted" />
+              <Activity className="size-4 text-[#ca8a04]" />
               <h2 className="text-sm font-semibold text-ink">Transition Event Stream</h2>
             </div>
             <Link href="/audit" className="text-xs font-medium text-muted hover:text-ink">
@@ -406,7 +417,7 @@ export default function DashboardPage() {
           </ol>
         </div>
 
-        <div className="flex flex-col justify-between rounded-lg border border-line bg-surface p-5 lg:col-span-2">
+        <div className="flex flex-col justify-between rounded-xl border border-line bg-surface p-5 lg:col-span-2">
           <div>
             <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
               <h2 className="text-sm font-semibold text-ink">Category Allocation</h2>
@@ -425,7 +436,7 @@ export default function DashboardPage() {
                       <span className="font-mono font-semibold text-ink">{count}</span>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                      <div className="h-full rounded-full bg-ink/80 transition-all" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-[#eab308] transition-all" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -435,7 +446,7 @@ export default function DashboardPage() {
 
           <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
             <Link href="/cells/videos">
-              <Button variant="secondary" size="sm">
+              <Button variant="gold" size="sm">
                 <Clapperboard className="size-3.5" /> Cell Briefings
               </Button>
             </Link>

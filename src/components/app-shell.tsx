@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             : 'border border-transparent font-medium text-muted hover:bg-surface/65 hover:text-ink',
         )}
       >
-        <Icon className={cx('h-[18px] w-[18px] shrink-0', active ? 'text-accent' : 'text-muted')} />
+        <Icon className={cx('h-[18px] w-[18px] shrink-0', active ? 'text-[#ca8a04]' : 'text-muted')} />
         {!isRail && (
           <>
             <span className="min-w-0 flex-1 whitespace-nowrap">{item.label}</span>
@@ -460,7 +460,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {actor?.role === 'Creator' && (
                 <Link
                   href="/requests/new"
-                  className="hidden h-[34px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-[7px] bg-primary px-[12px] text-[13px] font-semibold text-primary-fg transition hover:opacity-90 lg:inline-flex"
+                  className="hidden h-[36px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-full bg-[#eab308] px-[16px] text-[13px] font-semibold text-[#09090b] transition hover:bg-[#facc15] lg:inline-flex"
                 >
                   <FilePlus2 className="h-[14px] w-[14px]" />
                   New Request

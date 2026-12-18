@@ -3,30 +3,29 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Quiet Enterprise Architectural Palette (Linear / Ramp / Vercel / Stripe craft):
- * 92% crisp monochrome surfaces (#ffffff canvas, #f6f6f8 rail, #e4e4e7 1px hairlines,
- * #09090b obsidian ink, #71717a muted zinc), solid #18181b primary actions,
- * and restrained Burnt Terracotta (#c2410c) reserved strictly for active signal focus.
+ * Editorial Obsidian, Crisp White & Signature Gold Palette (inspired by ZOE layout):
+ * Pure White canvas (#ffffff), Obsidian Black contrast (#0a0a0c),
+ * Signature Warm Gold (#eab308 / #b45309 for accessible text), crisp 1px hairlines (#e5e5e7).
  */
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f6f6f8;
-  --ink: #09090b;
-  --muted: #71717a;
+  --surface-2: #f8f8f9;
+  --ink: #0a0a0c;
+  --muted: #52525b;
   --line: #e4e4e7;
-  --primary: #18181b;
+  --primary: #0a0a0c;
   --primary-fg: #ffffff;
-  --primary-soft: #f4f4f5;
-  --accent: #c2410c;
-  --accent-soft: #fff7ed;
-  --gold: #b45309;
-  --gold-soft: #fffbeb;
-  --gold-ink: #92400e;
+  --primary-soft: #fef9c3;
+  --accent: #a16207;
+  --accent-soft: #fefce8;
+  --gold: #eab308;
+  --gold-soft: #fef9c3;
+  --gold-ink: #854d0e;
   --ok: #15803d;
   --ok-soft: #f0fdf4;
   --warn: #b45309;
-  --warn-soft: #fffbeb;
+  --warn-soft: #fef3c7;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
   --elevated-shadow: none;
@@ -40,14 +39,14 @@
   --ink: #fafafa;
   --muted: #a1a1aa;
   --line: #27272a;
-  --primary: #fafafa;
+  --primary: #eab308;
   --primary-fg: #09090b;
-  --primary-soft: #27272a;
-  --accent: #fb923c;
-  --accent-soft: #2c1608;
-  --gold: #f59e0b;
-  --gold-soft: #2e1a05;
-  --gold-ink: #fde68a;
+  --primary-soft: #2e2306;
+  --accent: #facc15;
+  --accent-soft: #2e2306;
+  --gold: #eab308;
+  --gold-soft: #2e2306;
+  --gold-ink: #fde047;
   --ok: #4ade80;
   --ok-soft: #052e16;
   --warn: #fbbf24;
@@ -56,31 +55,6 @@
   --danger-soft: #3b0a0a;
   --elevated-shadow: none;
   color-scheme: dark;
-}
-
-/* Classic Warm Sandstone & Deep Navy Look (GIGW option) */
-[data-classic='true']:not([data-theme='dark']) {
-  --bg: #f6f2ea;
-  --surface: #fffdf9;
-  --surface-2: #efe9dc;
-  --ink: #111827;
-  --muted: #525866;
-  --line: #ded5c5;
-  --primary: #0f3a6d;
-  --primary-fg: #ffffff;
-  --primary-soft: #e6eef7;
-  --accent: #0f4c81;
-  --accent-soft: #e6eef7;
-  --gold: #c96f00;
-  --gold-soft: #fef3c7;
-  --gold-ink: #92400e;
-  --ok: #059669;
-  --ok-soft: #ecfdf5;
-  --warn: #d97706;
-  --warn-soft: #fffbeb;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --elevated-shadow: none;
 }
 
 @theme inline {
@@ -105,6 +79,7 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-serif), Georgia, 'Times New Roman', serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -129,13 +104,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.card-elevated {
-  box-shadow: var(--elevated-shadow);
+.font-editorial {
+  font-family: var(--font-serif);
 }
 
-.btn-teal-primary {
-  background: var(--primary);
-  color: var(--primary-fg);
+.card-elevated {
+  box-shadow: var(--elevated-shadow);
 }
 
 .drawer-in {
@@ -169,7 +143,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -191,7 +165,7 @@ body {
     color: #000000 !important;
   }
   .print-sheet {
-    border: 2px double #09090b !important;
+    border: 2px double #0a0a0c !important;
     box-shadow: none !important;
     padding: 20px !important;
   }
