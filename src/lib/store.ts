@@ -25,7 +25,7 @@ class MemoryStore implements RequestStore {
   private requests: Map<string, WorkflowRequest> = new Map();
   private readNotifications: Map<string, Set<string>> = new Map();
   private misSnapshots: Map<string, MisSnapshot> = new Map();
-  private seq = 5;
+  private seq = 9;
 
   constructor() {
     for (const r of createSeedRequests()) this.requests.set(r.id, structuredClone(r));
@@ -87,7 +87,7 @@ class MemoryStore implements RequestStore {
   async resetDemo(): Promise<void> {
     this.requests.clear();
     this.readNotifications.clear();
-    this.seq = 5;
+    this.seq = 9;
     for (const r of createSeedRequests()) this.requests.set(r.id, structuredClone(r));
   }
 }

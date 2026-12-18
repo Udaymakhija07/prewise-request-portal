@@ -173,6 +173,27 @@ export function heuristicExtract(rawText: string): StructuredExtractionOutput {
       ? `High operational impact across ${suggestedCategory}; requires prompt Reviewer sign-off.`
       : `Scoped ${suggestedCategory.toLowerCase()} update with controlled review governance.`;
 
+  const riskLevel: 'Low' | 'Medium' | 'High' =
+    suggestedPriority === 'Critical' || suggestedCategory === 'Access & Security' || (estimatedCostUsd !== null && estimatedCostUsd >= 5000)
+      ? 'High'
+      : suggestedPriority === 'High' || suggestedCategory === 'Infrastructure'
+        ? 'Medium'
+        : 'Low';
+
+  const complianceFlags: string[] = [];
+  if (suggestedCategory === 'Access & Security' || /\b(soc2|iam|kms|auth|token|jwt|security)\b/.test(lower)) {
+    complianceFlags.push('SOC2 / Access Control Review');
+  }
+  if (estimatedCostUsd !== null && estimatedCostUsd >= 5000) {
+    complianceFlags.push('Finance Spend >= $5k Gate');
+  }
+  if (/\b(prod|production|cluster|database|failover)\b/.test(lower)) {
+    complianceFlags.push('Production Change Governance');
+  }
+  if (complianceFlags.length === 0) {
+    complianceFlags.push('Standard Audit Trail');
+  }
+
   return {
     title,
     description: description.length >= 10 ? description : `${description} (Structured intake submission)`,
@@ -185,8 +206,10 @@ export function heuristicExtract(rawText: string): StructuredExtractionOutput {
       estimatedImpact,
       actionItems,
       tags,
-      confidence: 0.84,
+      confidence: 0.86,
       source: 'heuristic',
+      riskLevel,
+      complianceFlags,
     },
   };
 }

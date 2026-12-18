@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { computePerformanceReport } from '../performance';
 import { RequestService, ServiceError } from '../request-service';
 import { SEED_USERS } from '../seed-data';
 import { createIsolatedMemoryStore } from '../store';
@@ -114,15 +115,39 @@ describe('RequestService End-to-End Lifecycle', () => {
   it('computes accurate dashboard metrics and verifies audit integrity', async () => {
     const service = new RequestService(createIsolatedMemoryStore());
     const metrics = await service.computeMetrics();
-    expect(metrics.total).toBe(5);
+    expect(metrics.total).toBe(9);
     expect(metrics.byStatus).toEqual({
-      Draft: 1,
-      Submitted: 1,
-      Approved: 1,
+      Draft: 2,
+      Submitted: 2,
+      Approved: 3,
       Rejected: 1,
       Cancelled: 1,
     });
-    expect(metrics.approvalRatePct).toBe(50);
+    expect(metrics.approvalRatePct).toBe(75);
     expect(metrics.auditIntegrity.valid).toBe(true);
+  });
+
+  it('supports request cloning, RBAC-safe batch transitions, and performance leaderboard scoring', async () => {
+    const store = createIsolatedMemoryStore();
+    const service = new RequestService(store);
+
+    // Clone rejected req-004 as Creator 1 into a clean Draft
+    const cloned = await service.cloneRequest('req-004', creator1);
+    expect(cloned.status).toBe('Draft');
+    expect(cloned.createdBy).toBe(creator1.id);
+    expect(cloned.title).toContain('(Revised)');
+
+    // Batch approve mix of Submitted (req-002) and Draft (req-003) as Reviewer
+    const batch = await service.batchTransition(['req-002', 'req-003'], 'Approved', 'Batch SLA verified.', reviewer1);
+    expect(batch.succeeded.map((r) => r.id)).toEqual(['req-002']);
+    expect(batch.failed).toHaveLength(1);
+    expect(batch.failed[0].code).toBe('INVALID_TRANSITION');
+
+    // Performance report ranks users and computes departments & Hall of Fame
+    const [requests, users] = await Promise.all([store.listRequests(), store.listUsers()]);
+    const perf = computePerformanceReport(requests, users);
+    expect(perf.leaderboard).toHaveLength(4);
+    expect(perf.departments.length).toBeGreaterThanOrEqual(4);
+    expect(perf.hallOfFame.length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -10,6 +10,8 @@ export const ExtractedMetadataSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(40)).max(8),
   confidence: z.number().min(0).max(1),
   source: z.enum(['openai', 'gemini', 'heuristic']),
+  riskLevel: z.enum(['Low', 'Medium', 'High']).optional(),
+  complianceFlags: z.array(z.string().trim().min(1).max(80)).max(6).optional(),
 });
 
 export const CreateRequestSchema = z.object({
@@ -51,6 +53,12 @@ export const UpdateDraftSchema = z
   .refine((v) => Object.keys(v).length > 0, { message: 'Provide at least one field to update.' });
 
 export const TransitionRequestSchema = z.object({
+  targetStatus: z.enum(['Submitted', 'Approved', 'Rejected', 'Cancelled']),
+  remarks: z.string().trim().max(1000).optional(),
+});
+
+export const BatchTransitionSchema = z.object({
+  ids: z.array(z.string().trim().min(1)).min(1, 'Select at least one request.').max(25),
   targetStatus: z.enum(['Submitted', 'Approved', 'Rejected', 'Cancelled']),
   remarks: z.string().trim().max(1000).optional(),
 });

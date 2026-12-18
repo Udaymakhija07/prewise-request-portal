@@ -204,6 +204,135 @@ export function createSeedRequests(): WorkflowRequest[] {
     }),
   );
 
+  // req-006: Submitted (Priority High, Overdue SLA for demo watchlist)
+  const req6Events: AuditEvent[] = [];
+  req6Events.push(
+    buildEvent(GENESIS_HASH, 1, {
+      requestId: 'req-006',
+      action: 'CREATED',
+      fromStatus: null,
+      toStatus: 'Draft',
+      actorId: 'usr-creator-1',
+      actorName: 'Aarav Mehta',
+      actorRole: 'Creator',
+      remarks: 'Zero-trust VPN gateway migration draft initialized.',
+      at: '2026-12-14T08:00:00.000Z',
+    }),
+  );
+  req6Events.push(
+    buildEvent(req6Events[0].hash, 2, {
+      requestId: 'req-006',
+      action: 'SUBMITTED',
+      fromStatus: 'Draft',
+      toStatus: 'Submitted',
+      actorId: 'usr-creator-1',
+      actorName: 'Aarav Mehta',
+      actorRole: 'Creator',
+      remarks: 'Awaiting security architecture approval prior to cutover.',
+      at: '2026-12-15T10:00:00.000Z',
+    }),
+  );
+
+  // req-007: Approved (Budget & Procurement, Priya Nair fast turnaround)
+  const req7Events: AuditEvent[] = [];
+  req7Events.push(
+    buildEvent(GENESIS_HASH, 1, {
+      requestId: 'req-007',
+      action: 'CREATED',
+      fromStatus: null,
+      toStatus: 'Draft',
+      actorId: 'usr-creator-2',
+      actorName: 'Neha Kapoor',
+      actorRole: 'Creator',
+      remarks: 'CDN & Edge WAF annual commit budget request.',
+      at: '2026-12-15T11:00:00.000Z',
+    }),
+  );
+  req7Events.push(
+    buildEvent(req7Events[0].hash, 2, {
+      requestId: 'req-007',
+      action: 'SUBMITTED',
+      fromStatus: 'Draft',
+      toStatus: 'Submitted',
+      actorId: 'usr-creator-2',
+      actorName: 'Neha Kapoor',
+      actorRole: 'Creator',
+      remarks: 'Two competitive quotes and finance cost-center attached.',
+      at: '2026-12-15T11:30:00.000Z',
+    }),
+  );
+  req7Events.push(
+    buildEvent(req7Events[1].hash, 3, {
+      requestId: 'req-007',
+      action: 'APPROVED',
+      fromStatus: 'Submitted',
+      toStatus: 'Approved',
+      actorId: 'usr-reviewer-2',
+      actorName: 'Priya Nair',
+      actorRole: 'Reviewer',
+      remarks: 'Competitive 18% enterprise discount verified within Q4 budget envelope.',
+      at: '2026-12-15T13:15:00.000Z',
+    }),
+  );
+
+  // req-008: Approved (Product & Engineering, Rohan Sharma)
+  const req8Events: AuditEvent[] = [];
+  req8Events.push(
+    buildEvent(GENESIS_HASH, 1, {
+      requestId: 'req-008',
+      action: 'CREATED',
+      fromStatus: null,
+      toStatus: 'Draft',
+      actorId: 'usr-creator-1',
+      actorName: 'Aarav Mehta',
+      actorRole: 'Creator',
+      remarks: 'OpenTelemetry distributed tracing rollout.',
+      at: '2026-12-13T09:00:00.000Z',
+    }),
+  );
+  req8Events.push(
+    buildEvent(req8Events[0].hash, 2, {
+      requestId: 'req-008',
+      action: 'SUBMITTED',
+      fromStatus: 'Draft',
+      toStatus: 'Submitted',
+      actorId: 'usr-creator-1',
+      actorName: 'Aarav Mehta',
+      actorRole: 'Creator',
+      remarks: 'Overhead benchmarked at <1.2% CPU in staging.',
+      at: '2026-12-13T10:10:00.000Z',
+    }),
+  );
+  req8Events.push(
+    buildEvent(req8Events[1].hash, 3, {
+      requestId: 'req-008',
+      action: 'APPROVED',
+      fromStatus: 'Submitted',
+      toStatus: 'Approved',
+      actorId: 'usr-reviewer-1',
+      actorName: 'Rohan Sharma',
+      actorRole: 'Reviewer',
+      remarks: 'Approved for gradual 10% -> 100% production tail sampling.',
+      at: '2026-12-13T12:45:00.000Z',
+    }),
+  );
+
+  // req-009: Draft (Operations, Neha Kapoor)
+  const req9Events: AuditEvent[] = [];
+  req9Events.push(
+    buildEvent(GENESIS_HASH, 1, {
+      requestId: 'req-009',
+      action: 'CREATED',
+      fromStatus: null,
+      toStatus: 'Draft',
+      actorId: 'usr-creator-2',
+      actorName: 'Neha Kapoor',
+      actorRole: 'Creator',
+      remarks: 'Quarterly Multi-Region DR Failover Game-Day plan.',
+      at: '2026-12-17T14:10:00.000Z',
+    }),
+  );
+
   return [
     {
       id: 'req-001',
@@ -405,6 +534,174 @@ export function createSeedRequests(): WorkflowRequest[] {
       submittedAt: null,
       decidedAt: null,
       events: req5Events,
+    },
+    {
+      id: 'req-006',
+      code: 'REQ-2026-006',
+      title: 'Zero-Trust WireGuard VPN & SSO Conditional Access Cutover',
+      description:
+        'Migrate engineering bastion access from legacy IP-allowlist VPN to device-posture verified WireGuard tunnels integrated with corporate Okta SSO.',
+      category: 'Access & Security',
+      priority: 'High',
+      status: 'Submitted',
+      createdBy: 'usr-creator-1',
+      createdByName: 'Aarav Mehta',
+      reviewedBy: null,
+      reviewedByName: null,
+      reviewRemarks: null,
+      cancellationReason: null,
+      estimatedCostUsd: 780,
+      dueDate: '2026-12-17',
+      extractedMeta: {
+        summary: 'Enforce Zero-Trust device-posture SSO tunnels and retire static bastion IP allowlists.',
+        suggestedCategory: 'Access & Security',
+        suggestedPriority: 'High',
+        estimatedImpact: 'Eliminates static SSH key exposure across 14 production VPCs.',
+        actionItems: ['Verify Okta OIDC posture claims', 'Run split-tunnel DNS tests', 'Decommission legacy bastion SG'],
+        tags: ['security', 'sso', 'zero-trust'],
+        confidence: 0.94,
+        source: 'heuristic',
+        riskLevel: 'High',
+        complianceFlags: ['SOC2 / Access Control Review', 'Production Change Governance'],
+      },
+      checklist: [
+        { id: 'chk-601', label: 'Okta SSO OIDC posture claims validated in staging', done: true, doneByName: 'Aarav Mehta', doneAt: '2026-12-15T09:10:00.000Z' },
+        { id: 'chk-602', label: 'Emergency break-glass recovery account tested', done: true, doneByName: 'Aarav Mehta', doneAt: '2026-12-15T09:40:00.000Z' },
+      ],
+      comments: [
+        {
+          id: 'cmt-601',
+          authorId: 'usr-creator-1',
+          authorName: 'Aarav Mehta',
+          authorRole: 'Creator',
+          body: 'Cutover playbook tested cleanly with 8 pilot engineers; SLA due window needs urgent review.',
+          at: '2026-12-16T08:30:00.000Z',
+        },
+      ],
+      createdAt: '2026-12-14T08:00:00.000Z',
+      updatedAt: '2026-12-15T10:00:00.000Z',
+      submittedAt: '2026-12-15T10:00:00.000Z',
+      decidedAt: null,
+      events: req6Events,
+    },
+    {
+      id: 'req-007',
+      code: 'REQ-2026-007',
+      title: 'Edge WAF & Global CDN Enterprise Commit Expansion',
+      description:
+        'Lock 12-month enterprise rate for managed WAF rulesets, DDoS L7 rate limiting, and Asia-Pacific PoP bandwidth burst allowance.',
+      category: 'Budget & Procurement',
+      priority: 'Medium',
+      status: 'Approved',
+      createdBy: 'usr-creator-2',
+      createdByName: 'Neha Kapoor',
+      reviewedBy: 'usr-reviewer-2',
+      reviewedByName: 'Priya Nair',
+      reviewRemarks: 'Competitive 18% enterprise discount verified within Q4 budget envelope.',
+      cancellationReason: null,
+      estimatedCostUsd: 6200,
+      dueDate: '2026-12-23',
+      extractedMeta: {
+        summary: 'Approve annual Edge WAF & CDN commit with 18% negotiated enterprise discount.',
+        suggestedCategory: 'Budget & Procurement',
+        suggestedPriority: 'Medium',
+        estimatedImpact: 'Reduces annual CDN overage spend by ~$4,100 and hardens L7 mitigation.',
+        actionItems: ['Execute vendor addendum', 'Apply custom rate-limit rulesets', 'Attach invoice to Finance ledger'],
+        tags: ['budget', 'cdn', 'waf'],
+        confidence: 0.91,
+        source: 'heuristic',
+        riskLevel: 'High',
+        complianceFlags: ['Finance Spend >= $5k Gate'],
+      },
+      checklist: [
+        { id: 'chk-701', label: 'Two competitive vendor quotes attached', done: true, doneByName: 'Neha Kapoor', doneAt: '2026-12-15T11:15:00.000Z' },
+        { id: 'chk-702', label: 'Cost-center INF-2026-Q4 verified', done: true, doneByName: 'Neha Kapoor', doneAt: '2026-12-15T11:25:00.000Z' },
+      ],
+      comments: [],
+      createdAt: '2026-12-15T11:00:00.000Z',
+      updatedAt: '2026-12-15T13:15:00.000Z',
+      submittedAt: '2026-12-15T11:30:00.000Z',
+      decidedAt: '2026-12-15T13:15:00.000Z',
+      events: req7Events,
+    },
+    {
+      id: 'req-008',
+      code: 'REQ-2026-008',
+      title: 'Distributed OpenTelemetry Collector & Tail-Sampling Rollout',
+      description:
+        'Deploy OpenTelemetry gateway collectors across Kubernetes ingress tiers with error-first tail sampling and SLO burn-rate dashboards.',
+      category: 'Product & Engineering',
+      priority: 'High',
+      status: 'Approved',
+      createdBy: 'usr-creator-1',
+      createdByName: 'Aarav Mehta',
+      reviewedBy: 'usr-reviewer-1',
+      reviewedByName: 'Rohan Sharma',
+      reviewRemarks: 'Approved for gradual 10% -> 100% production tail sampling.',
+      cancellationReason: null,
+      estimatedCostUsd: 540,
+      dueDate: '2026-12-21',
+      extractedMeta: {
+        summary: 'Enable OTel distributed tracing with tail sampling for sub-second incident root-cause triage.',
+        suggestedCategory: 'Product & Engineering',
+        suggestedPriority: 'High',
+        estimatedImpact: 'Cuts MTTR on distributed API bottlenecks by ~35%.',
+        actionItems: ['Deploy daemonset collectors', 'Configure error tail-sampling rules', 'Publish SLO Grafana boards'],
+        tags: ['telemetry', 'api', 'engineering'],
+        confidence: 0.9,
+        source: 'heuristic',
+        riskLevel: 'Medium',
+        complianceFlags: ['Production Change Governance'],
+      },
+      checklist: [
+        { id: 'chk-801', label: 'Measure collector CPU & memory overhead in staging', done: true, doneByName: 'Aarav Mehta', doneAt: '2026-12-13T09:50:00.000Z' },
+      ],
+      comments: [],
+      createdAt: '2026-12-13T09:00:00.000Z',
+      updatedAt: '2026-12-13T12:45:00.000Z',
+      submittedAt: '2026-12-13T10:10:00.000Z',
+      decidedAt: '2026-12-13T12:45:00.000Z',
+      events: req8Events,
+    },
+    {
+      id: 'req-009',
+      code: 'REQ-2026-009',
+      title: 'Q4 Multi-Region Disaster Recovery Game-Day & Runbook Sign-off',
+      description:
+        'Execute scheduled regional failover rehearsal verifying automated DNS shift, database replica promotion < 120s, and on-call escalation matrix.',
+      category: 'Operations',
+      priority: 'Medium',
+      status: 'Draft',
+      createdBy: 'usr-creator-2',
+      createdByName: 'Neha Kapoor',
+      reviewedBy: null,
+      reviewedByName: null,
+      reviewRemarks: null,
+      cancellationReason: null,
+      estimatedCostUsd: 400,
+      dueDate: '2026-12-27',
+      extractedMeta: {
+        summary: 'Rehearse multi-region DR failover under 120s RTO and update operational runbooks.',
+        suggestedCategory: 'Operations',
+        suggestedPriority: 'Medium',
+        estimatedImpact: 'Validates Q4 business continuity posture ahead of SOC2 renewal.',
+        actionItems: ['Publish maintenance advisory', 'Time DNS & DB promotion failover', 'Log post-drill runbook diffs'],
+        tags: ['operations', 'dr', 'audit'],
+        confidence: 0.88,
+        source: 'heuristic',
+        riskLevel: 'Low',
+        complianceFlags: ['Standard Audit Trail'],
+      },
+      checklist: [
+        { id: 'chk-901', label: 'Notify SRE & Customer Support of rehearsal slot', done: true, doneByName: 'Neha Kapoor', doneAt: '2026-12-17T14:25:00.000Z' },
+        { id: 'chk-902', label: 'Dry-run replica promotion script in sandbox', done: false, doneByName: null, doneAt: null },
+      ],
+      comments: [],
+      createdAt: '2026-12-17T14:10:00.000Z',
+      updatedAt: '2026-12-17T14:10:00.000Z',
+      submittedAt: null,
+      decidedAt: null,
+      events: req9Events,
     },
   ];
 }

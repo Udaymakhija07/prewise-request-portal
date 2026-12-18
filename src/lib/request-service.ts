@@ -221,6 +221,76 @@ export class RequestService {
     return req;
   }
 
+  async batchTransition(
+    ids: string[],
+    targetStatus: TransitionRequestInput['targetStatus'],
+    remarks: string | undefined,
+    actor: User,
+  ): Promise<{
+    succeeded: WorkflowRequest[];
+    failed: { id: string; code: string; message: string }[];
+  }> {
+    const succeeded: WorkflowRequest[] = [];
+    const failed: { id: string; code: string; message: string }[] = [];
+    for (const id of ids) {
+      try {
+        const updated = await this.transition(id, { targetStatus, remarks }, actor);
+        succeeded.push(updated);
+      } catch (err) {
+        if (err instanceof ServiceError) {
+          failed.push({ id, code: err.code, message: err.message });
+        } else {
+          failed.push({ id, code: 'INTERNAL_ERROR', message: 'Unexpected transition error.' });
+        }
+      }
+    }
+    return { succeeded, failed };
+  }
+
+  async cloneRequest(id: string, actor: User): Promise<WorkflowRequest> {
+    if (actor.role !== 'Creator') {
+      throw new ServiceError(403, 'FORBIDDEN_ROLE', `Role "${actor.role}" cannot clone requests. Switch to a Creator persona.`);
+    }
+    const source = await this.store.findRequestById(id);
+    if (!source) throw new ServiceError(404, 'NOT_FOUND', `Request "${id}" was not found.`);
+
+    const now = new Date().toISOString();
+    const cloned: WorkflowRequest = {
+      id: `req-${randomUUID()}`,
+      code: await this.store.nextCode(),
+      title: `${source.title} (Revised)`.slice(0, 140),
+      description: source.description,
+      category: source.category,
+      priority: source.priority,
+      status: 'Draft',
+      createdBy: actor.id,
+      createdByName: actor.name,
+      reviewedBy: null,
+      reviewedByName: null,
+      reviewRemarks: null,
+      cancellationReason: null,
+      estimatedCostUsd: source.estimatedCostUsd,
+      dueDate: source.dueDate,
+      extractedMeta: source.extractedMeta,
+      checklist: source.checklist.map((c) => ({
+        id: `chk-${randomUUID().slice(0, 8)}`,
+        label: c.label,
+        done: false,
+        doneByName: null,
+        doneAt: null,
+      })),
+      comments: [],
+      createdAt: now,
+      updatedAt: now,
+      submittedAt: null,
+      decidedAt: null,
+      events: [],
+    };
+    appendEvent(cloned, actor, 'CREATED', null, 'Draft', `Cloned from ${source.code} for revision.`, now);
+    await this.store.saveRequest(cloned);
+    return cloned;
+  }
+
   async listNotifications(actor: User): Promise<{ items: NotificationItem[]; unreadCount: number }> {
     const all = await this.store.listRequests();
     const readIds = await this.store.getReadNotificationIds(actor.id);

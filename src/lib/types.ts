@@ -33,6 +33,8 @@ export interface ExtractedMetadata {
   tags: string[];
   confidence: number;
   source: 'openai' | 'gemini' | 'heuristic';
+  riskLevel?: 'Low' | 'Medium' | 'High';
+  complianceFlags?: string[];
 }
 
 export interface ChecklistItem {
