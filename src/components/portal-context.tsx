@@ -16,10 +16,11 @@ interface PortalContextValue {
   loadingSession: boolean;
   theme: 'light' | 'dark';
   classicMode: boolean;
-  textScale: 90 | 100 | 110;
+  textScale: number;
   setTheme: (t: 'light' | 'dark') => void;
   setClassicMode: (c: boolean) => void;
-  setTextScale: (s: 90 | 100 | 110) => void;
+  setTextScale: (s: number) => void;
+  stepTextScale: (delta: number) => void;
   switchUser: (userId: string) => Promise<void>;
   refreshSession: () => Promise<void>;
   notifications: NotificationItem[];
@@ -39,7 +40,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [loadingSession, setLoadingSession] = useState(true);
   const [theme, setThemeState] = useState<'light' | 'dark'>('light');
   const [classicMode, setClassicModeState] = useState(false);
-  const [textScale, setTextScaleState] = useState<90 | 100 | 110>(100);
+  const [textScale, setTextScaleState] = useState<number>(100);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -81,7 +82,9 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     const savedTheme = localStorage.getItem('prewise-theme');
     if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
     const savedScale = Number(localStorage.getItem('prewise-scale'));
-    if (savedScale === 90 || savedScale === 100 || savedScale === 110) setTextScaleState(savedScale);
+    if (Number.isFinite(savedScale) && savedScale >= 80 && savedScale <= 150) {
+      setTextScaleState(Math.round(savedScale / 10) * 10);
+    }
     if (localStorage.getItem('prewise-classic') === 'true') setClassicModeState(true);
   }, []);
 
@@ -133,6 +136,15 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setTextScale = useCallback((s: number) => {
+    const clamped = Math.max(80, Math.min(150, Math.round(s / 10) * 10));
+    setTextScaleState(clamped);
+  }, []);
+
+  const stepTextScale = useCallback((delta: number) => {
+    setTextScaleState((prev) => Math.max(80, Math.min(150, prev + delta)));
+  }, []);
+
   return (
     <PortalContext.Provider
       value={{
@@ -145,7 +157,8 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         textScale,
         setTheme: setThemeState,
         setClassicMode: setClassicModeState,
-        setTextScale: setTextScaleState,
+        setTextScale,
+        stepTextScale,
         switchUser,
         refreshSession,
         notifications,

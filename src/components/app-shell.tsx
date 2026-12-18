@@ -5,7 +5,9 @@ import {
   BadgeCheck,
   Bell,
   BriefcaseBusiness,
+  Building2,
   ChartNoAxesCombined,
+  Clapperboard,
   Database,
   FilePlus2,
   GitBranch,
@@ -14,11 +16,13 @@ import {
   ListChecks,
   Menu,
   Moon,
+  Network,
   RotateCcw,
   ScrollText,
   Search,
   ShieldCheck,
   Sun,
+  Video,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -46,9 +50,16 @@ const WORKSPACE_NAV: NavItem[] = [
   { href: '/templates', label: 'Blueprints', icon: Layers },
 ];
 
+const CELLS_NAV: NavItem[] = [
+  { href: '/cells', label: 'All Cells', icon: Building2 },
+  { href: '/cells/videos', label: 'Cell Videos', icon: Clapperboard },
+  { href: '/cells/analytics', label: 'Cell Analytics', icon: Video },
+];
+
 const INTELLIGENCE_NAV: NavItem[] = [
   { href: '/analytics', label: 'MIS Analytics', icon: ChartNoAxesCombined },
   { href: '/performance', label: 'Team & KPIs', icon: Award },
+  { href: '/hierarchy', label: 'Org Hierarchy', icon: Network },
 ];
 
 const GOVERNANCE_NAV: NavItem[] = [
@@ -63,8 +74,12 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/requests': 'All Requests',
   '/requests/new': 'New Request',
   '/templates': 'Blueprints & Policy',
+  '/cells': 'Operational Cells',
+  '/cells/videos': 'Cell Video Briefings',
+  '/cells/analytics': 'Cell Video & Goal Analytics',
   '/analytics': 'MIS Analytics',
   '/performance': 'Team & KPIs',
+  '/hierarchy': 'Org Hierarchy & Escalations',
   '/workflow': 'State & RBAC Lab',
   '/audit': 'Audit Ledger',
   '/verify': 'Verify Report',
@@ -82,6 +97,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setClassicMode,
     textScale,
     setTextScale,
+    stepTextScale,
     switchUser,
     notifications,
     unreadCount,
@@ -145,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pendingBadge = actor?.role === 'Reviewer' ? metrics?.byStatus.Submitted : metrics?.byStatus.Draft;
 
   const renderLink = (item: NavItem) => {
-    const all = [...WORKSPACE_NAV, ...INTELLIGENCE_NAV, ...GOVERNANCE_NAV];
+    const all = [...WORKSPACE_NAV, ...CELLS_NAV, ...INTELLIGENCE_NAV, ...GOVERNANCE_NAV];
     const active =
       item.href === '/'
         ? pathname === '/'
@@ -207,6 +223,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div>
+            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">Cells &amp; Video</div>
+            <div className="space-y-0.5">{CELLS_NAV.map(renderLink)}</div>
+          </div>
+          <div>
             <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">Intelligence</div>
             <div className="space-y-0.5">{INTELLIGENCE_NAV.map(renderLink)}</div>
           </div>
@@ -240,26 +260,39 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {/* Mobile Accessibility Controls */}
         <div className="flex items-center justify-between gap-2 lg:hidden">
-          <div className="inline-flex items-center rounded-lg border border-line bg-surface p-0.5">
-            {([90, 100, 110] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setTextScale(s)}
-                className={cx(
-                  'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold',
-                  textScale === s ? 'bg-primary text-primary-fg' : 'text-muted',
-                )}
-              >
-                {s === 90 ? 'A-' : s === 100 ? 'A' : 'A+'}
-              </button>
-            ))}
+          <div className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-surface p-0.5">
+            <button
+              type="button"
+              onClick={() => stepTextScale(-10)}
+              disabled={textScale <= 80}
+              className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-surface-2 disabled:opacity-40"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              onClick={() => setTextScale(100)}
+              className={cx(
+                'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold',
+                textScale === 100 ? 'bg-primary text-primary-fg' : 'text-accent',
+              )}
+            >
+              {textScale === 100 ? 'A' : `${textScale}%`}
+            </button>
+            <button
+              type="button"
+              onClick={() => stepTextScale(10)}
+              disabled={textScale >= 150}
+              className="cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold text-ink hover:bg-surface-2 disabled:opacity-40"
+            >
+              A+
+            </button>
           </div>
           <button
             type="button"
             onClick={() => setClassicMode(!classicMode)}
             className={cx(
-              'cursor-pointer rounded-lg border px-2 py-1 text-[11px] font-semibold',
+              'cursor-pointer whitespace-nowrap rounded-lg border px-2 py-1 text-[11px] font-semibold',
               classicMode ? 'border-gold bg-gold-soft text-gold-ink' : 'border-line bg-surface text-muted',
             )}
           >
@@ -314,43 +347,133 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sleek 56px Sticky Topbar */}
-        <header className="no-print sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
+        {/* Two-Tier Zero-Wrap Sticky Header (GIGW Utility Strip + Sleek Workspace Bar) */}
+        <header className="no-print chrome-safe sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+          {/* Tier 1: Clean GIGW Accessibility & Display Strip */}
+          <div className="chrome-safe-xs hidden border-b border-line/70 bg-surface-2/60 sm:block">
+            <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+              <div className="flex items-center gap-3 whitespace-nowrap text-muted">
+                <a href="#main" className="font-medium hover:text-ink">
+                  Skip to main content
+                </a>
+                <span className="text-line">|</span>
+                <span className="font-medium text-muted">
+                  Prewise Enterprise Workflow &amp; Cell Governance Portal
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                {/* Incremental A- / A / A+ Text Size Switcher (80%..150% in 10% steps) */}
+                <div
+                  role="group"
+                  aria-label="Text size controls (80% to 150%)"
+                  className="inline-flex items-center gap-0.5 rounded-md border border-line bg-surface p-0.5"
+                >
+                  <button
+                    type="button"
+                    title={`Decrease text size (${Math.max(80, textScale - 10)}%)`}
+                    disabled={textScale <= 80}
+                    onClick={() => stepTextScale(-10)}
+                    className="cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    A-
+                  </button>
+                  <button
+                    type="button"
+                    title="Reset text size to 100%"
+                    aria-pressed={textScale === 100}
+                    onClick={() => setTextScale(100)}
+                    className={cx(
+                      'cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none transition',
+                      textScale === 100 ? 'bg-primary text-primary-fg' : 'text-accent hover:bg-surface-2',
+                    )}
+                  >
+                    {textScale === 100 ? 'A' : `A · ${textScale}%`}
+                  </button>
+                  <button
+                    type="button"
+                    title={`Increase text size (${Math.min(150, textScale + 10)}%)`}
+                    disabled={textScale >= 150}
+                    onClick={() => stepTextScale(10)}
+                    className="cursor-pointer whitespace-nowrap rounded px-1.5 py-0.5 font-bold leading-none text-ink transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    A+
+                  </button>
+                </div>
+
+                {/* Classic Sandstone & Navy Look Toggle */}
+                <button
+                  type="button"
+                  aria-pressed={classicMode}
+                  title="Toggle Classic Sandstone & Navy look"
+                  onClick={() => setClassicMode(!classicMode)}
+                  className={cx(
+                    'inline-flex h-6 cursor-pointer items-center whitespace-nowrap rounded-md border px-2 font-semibold leading-none transition',
+                    classicMode
+                      ? 'border-gold bg-gold-soft text-gold-ink'
+                      : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink',
+                  )}
+                >
+                  Classic look
+                </button>
+
+                {/* Light / Dark Theme Toggle */}
+                <button
+                  type="button"
+                  aria-label="Toggle color theme"
+                  onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+                  className="inline-flex h-6 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border border-line bg-surface px-2 font-semibold leading-none text-muted transition hover:bg-surface-2 hover:text-ink"
+                >
+                  {theme === 'light' ? (
+                    <>
+                      <Moon className="size-3" /> Dark
+                    </>
+                  ) : (
+                    <>
+                      <Sun className="size-3 text-gold" /> Light
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Tier 2: Spacious Single-Line Workspace Bar */}
+          <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line text-ink hover:bg-surface-2 md:hidden"
+                className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-ink hover:bg-surface-2 md:hidden"
                 aria-label="Open navigation"
               >
                 <Menu className="size-4" />
               </button>
-              <div className="flex items-center gap-1.5 text-xs text-muted">
+              <div className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted">
                 <Link href="/" className="font-medium hover:text-ink">
                   Prewise
                 </Link>
                 <span>/</span>
-                <span className="font-semibold text-ink">{crumbLabel}</span>
+                <span className="truncate font-semibold text-ink">{crumbLabel}</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {/* ⌘K Command Trigger */}
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface-2/60 px-2.5 text-xs text-muted transition hover:border-muted/40 hover:text-ink"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-surface-2/60 px-2.5 text-xs text-muted transition hover:border-muted/40 hover:text-ink"
               >
-                <Search className="size-3.5" />
-                <span className="hidden sm:inline">Search or jump…</span>
+                <Search className="size-3.5 shrink-0" />
+                <span className="hidden md:inline">Search or jump…</span>
                 <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink sm:inline">
                   ⌘K
                 </kbd>
               </button>
 
               {/* Notification Bell */}
-              <div ref={bellRef} className="relative">
+              <div ref={bellRef} className="relative shrink-0">
                 <button
                   type="button"
                   aria-label="Notifications"
@@ -406,63 +529,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              {/* A- / A / A+ Text Scale Controls */}
-              <div
-                role="group"
-                aria-label="Text size controls"
-                className="hidden items-center rounded-lg border border-line bg-surface p-0.5 sm:inline-flex"
-              >
-                {(
-                  [
-                    { scale: 90, label: 'A-', title: 'Decrease text size (90%)' },
-                    { scale: 100, label: 'A', title: 'Default text size (100%)' },
-                    { scale: 110, label: 'A+', title: 'Increase text size (110%)' },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.scale}
-                    type="button"
-                    title={item.title}
-                    aria-pressed={textScale === item.scale}
-                    onClick={() => setTextScale(item.scale)}
-                    className={cx(
-                      'cursor-pointer rounded-md px-2 py-1 text-[11px] font-bold leading-none transition',
-                      textScale === item.scale ? 'bg-primary text-primary-fg shadow-xs' : 'text-muted hover:text-ink',
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Classic Governance Look Toggle */}
-              <button
-                type="button"
-                aria-pressed={classicMode}
-                title="Toggle Classic Sandstone & Navy governance look"
-                onClick={() => setClassicMode(!classicMode)}
-                className={cx(
-                  'hidden h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition lg:inline-flex',
-                  classicMode
-                    ? 'border-gold bg-gold-soft text-gold-ink'
-                    : 'border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink',
-                )}
-              >
-                Classic look
-              </button>
-
-              {/* Theme Toggle */}
-              <button
-                type="button"
-                aria-label="Toggle color theme"
-                onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-muted transition hover:bg-surface-2 hover:text-ink"
-              >
-                {theme === 'light' ? <Moon className="size-4" /> : <Sun className="size-4 text-gold" />}
-              </button>
-
               {/* Persona Switcher */}
-              <div className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1">
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-surface px-2 py-1">
                 {actor && <Avatar name={actor.name} size="xs" />}
                 <select
                   aria-label="Acting Persona"
@@ -482,7 +550,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {actor?.role === 'Creator' && (
                 <Link
                   href="/requests/new"
-                  className="hidden h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white transition hover:opacity-90 lg:inline-flex"
+                  className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-3 text-xs font-semibold text-white transition hover:opacity-90 lg:inline-flex"
                 >
                   <FilePlus2 className="size-3.5" />
                   New

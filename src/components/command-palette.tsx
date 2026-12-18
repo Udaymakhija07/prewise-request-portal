@@ -30,7 +30,7 @@ interface CommandPaletteProps {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const router = useRouter();
-  const { users, actor, theme, setTheme, classicMode, setClassicMode, setTextScale, switchUser, bumpData, notify } = usePortal();
+  const { users, actor, theme, setTheme, classicMode, setClassicMode, textScale, setTextScale, stepTextScale, switchUser, bumpData, notify } = usePortal();
   const [query, setQuery] = useState('');
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -88,8 +88,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       { id: 'nav-req', label: 'Open All Requests (Table, Batch & Kanban)', href: '/requests', icon: ListChecks },
       { id: 'nav-new', label: 'Create New Request + AI Intake', href: '/requests/new', icon: FilePlus2 },
       { id: 'nav-tpl', label: 'Browse Governance Blueprints & Policies', href: '/templates', icon: GitBranch },
+      { id: 'nav-cells', label: 'Open Operational Cells Directory', href: '/cells', icon: LayoutDashboard },
+      { id: 'nav-videos', label: 'Watch & Record Cell Briefing Videos', href: '/cells/videos', icon: LayoutDashboard },
+      { id: 'nav-cell-ana', label: 'Open Cell Goal & Video Analytics', href: '/cells/analytics', icon: ChartNoAxesCombined },
       { id: 'nav-analytics', label: 'Open MIS Analytics & Print Report', href: '/analytics', icon: ChartNoAxesCombined },
       { id: 'nav-perf', label: 'View Team Performance & KPI Leaderboard', href: '/performance', icon: UserCheck },
+      { id: 'nav-hier', label: 'Inspect Org Hierarchy & Escalations', href: '/hierarchy', icon: UserCheck },
       { id: 'nav-workflow', label: 'Open State Machine & RBAC Lab', href: '/workflow', icon: GitBranch },
       { id: 'nav-audit', label: 'Inspect SHA-256 Audit Ledger', href: '/audit', icon: ScrollText },
     ];
@@ -150,32 +154,32 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       });
     }
 
-    if (!q || 'font size scale a+ a- larger smaller text'.includes(q)) {
+    if (!q || 'font size scale a+ a- larger smaller text zoom'.includes(q)) {
       out.push(
         {
-          id: 'act-scale-110',
+          id: 'act-scale-up',
           group: 'Accessibility',
-          label: 'Text Size: Large (A+ · 110%)',
+          label: `Increase Text Size (A+ · next ${Math.min(150, textScale + 10)}%)`,
           run: () => {
-            setTextScale(110);
+            stepTextScale(10);
             onClose();
           },
         },
         {
-          id: 'act-scale-100',
+          id: 'act-scale-reset',
           group: 'Accessibility',
-          label: 'Text Size: Default (A · 100%)',
+          label: 'Reset Text Size to Default (A · 100%)',
           run: () => {
             setTextScale(100);
             onClose();
           },
         },
         {
-          id: 'act-scale-90',
+          id: 'act-scale-down',
           group: 'Accessibility',
-          label: 'Text Size: Compact (A- · 90%)',
+          label: `Decrease Text Size (A- · next ${Math.max(80, textScale - 10)}%)`,
           run: () => {
-            setTextScale(90);
+            stepTextScale(-10);
             onClose();
           },
         },

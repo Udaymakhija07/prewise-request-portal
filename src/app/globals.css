@@ -107,6 +107,14 @@ html {
   font-size: var(--text-scale, 100%);
 }
 
+/* Keeps navigation chrome aligned and prevents line-wrap overflow even at 150% text scale */
+.chrome-safe {
+  font-size: 13px;
+}
+.chrome-safe-xs {
+  font-size: 11px;
+}
+
 html,
 body {
   background: var(--bg);
