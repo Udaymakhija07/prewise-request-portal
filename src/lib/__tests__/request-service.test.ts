@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createCellVideo, listCells, resetCellsRegistry, reviewCellVideo } from '../cells';
 import { computePerformanceReport } from '../performance';
 import { RequestService, ServiceError } from '../request-service';
 import { SEED_USERS } from '../seed-data';
@@ -149,5 +150,30 @@ describe('RequestService End-to-End Lifecycle', () => {
     expect(perf.leaderboard).toHaveLength(4);
     expect(perf.departments.length).toBeGreaterThanOrEqual(4);
     expect(perf.hallOfFame.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('supports operational Cells directory and Reviewer-gated Cell video briefings', () => {
+    resetCellsRegistry();
+    expect(listCells('active')).toHaveLength(5);
+
+    const created = createCellVideo(
+      {
+        cellId: 'cell-platform',
+        month: '2026-12',
+        title: 'API Gateway Telemetry Monthly Briefing',
+        achieved: 'Completed OpenTelemetry collector rollout cleanly.',
+        fellShort: 'Minor webhook cleanup delayed.',
+        nextMonth: 'Launch automated burn-rate alerts.',
+      },
+      creator1,
+    );
+    expect(created.status).toBe('Pending Review');
+
+    expect(() => reviewCellVideo(created.id, 'Approved', 'Looks great.', creator1)).toThrow(/FORBIDDEN_ROLE/);
+    expect(() => reviewCellVideo(created.id, 'Needs Revision', 'no', reviewer1)).toThrow(/REMARKS_REQUIRED/);
+
+    const approved = reviewCellVideo(created.id, 'Approved', 'Verified metrics and clarity.', reviewer1);
+    expect(approved.status).toBe('Approved');
+    expect(approved.reviewedByName).toBe(reviewer1.name);
   });
 });
