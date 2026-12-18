@@ -126,8 +126,8 @@ export default function DashboardPage() {
         <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:px-10 lg:py-9">
           {/* Left Copy Column */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wide text-zinc-300">
-              <Avatar name={actor.name} size="xs" />
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 py-1 pr-3.5 pl-1.5 text-[11px] font-medium tracking-wide text-zinc-300">
+              <Avatar name={actor.name} size="sm" />
               <span>
                 {actor.name} · {actor.designation} ({actor.department})
               </span>

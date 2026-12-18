@@ -59,14 +59,19 @@ const AVATAR_PALETTE = [
 
 export function Avatar({ name, size = 'sm' }: { name: string; size?: 'xs' | 'sm' | 'md' }) {
   const photo = AVATAR_PHOTOS[name.trim().toLowerCase()];
-  const sz = size === 'xs' ? 'size-6 text-[9px]' : size === 'md' ? 'size-10 text-xs' : 'size-7 text-[10px]';
+  const sz =
+    size === 'xs'
+      ? 'h-[30px] w-[30px] text-[10px]'
+      : size === 'md'
+        ? 'h-[56px] w-[56px] text-sm'
+        : 'h-[38px] w-[38px] text-[11px]';
   if (photo) {
     return (
       <img
         src={photo}
         alt={name}
         title={name}
-        className={cx('inline-block shrink-0 rounded-full border border-[#eab308]/45 object-cover object-top shadow-2xs', sz)}
+        className={cx('inline-block shrink-0 rounded-full border-2 border-[#eab308]/60 object-cover object-top shadow-xs', sz)}
       />
     );
   }

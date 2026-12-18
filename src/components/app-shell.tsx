@@ -440,7 +440,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
 
               {/* Active User Switcher */}
-              <div className="flex h-[34px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[7px] border border-line bg-surface px-[10px]">
+              <div className="flex h-[42px] shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[8px] border border-line bg-surface px-[10px]">
                 {actor && <Avatar name={actor.name} size="xs" />}
                 <select
                   aria-label="Active User"
