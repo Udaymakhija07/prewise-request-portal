@@ -121,11 +121,11 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Editorial Obsidian & Gold Split Hero Banner (inspired by ZOE Communications showcase) */}
-      <section className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-[#0a0a0c] text-white">
-        <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
+      {/* Editorial Obsidian & Gold Split Hero Banner (full-bleed edge-to-edge) */}
+      <section className="relative overflow-hidden rounded-2xl border border-line bg-[#0d0d10] text-white">
+        <div className="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:px-10 lg:py-9">
           {/* Left Copy Column */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="space-y-4 lg:col-span-7 xl:col-span-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wide text-zinc-300">
               <span className="h-2 w-2 rounded-full bg-[#eab308]" />
               <span>
@@ -133,12 +133,12 @@ export default function DashboardPage() {
               </span>
             </div>
 
-            <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
+            <h1 className="font-editorial text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl xl:text-[2.6rem]">
               Streamline Approval Confidence &amp; Operational Governance
             </h1>
 
-            <p className="max-w-xl text-sm leading-relaxed text-zinc-300">
-              Structured AI intake extraction, role-enforced lifecycle decisions, live team KPIs, and cryptographic SHA-256 verification — unified in one calm executive workbench.
+            <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">
+              Structured AI intake extraction, role-enforced lifecycle decisions, live team KPIs, and cryptographic SHA-256 verification — unified in one full-width executive workbench.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -176,7 +176,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Right Signature Gold-Circle Telemetry Emblem */}
-          <div className="relative flex items-center justify-center lg:col-span-5">
+          <div className="relative flex items-center justify-center lg:col-span-5 xl:col-span-4">
             <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
               {/* Signature Warm Gold Circular Backdrop */}
               <div className="absolute inset-0 rounded-full bg-[#eab308]/90" />
@@ -315,10 +315,10 @@ export default function DashboardPage() {
                   >
                     <Td>
                       <div className="font-semibold text-ink">{r.title}</div>
-                      <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-muted">
-                        <span>{r.code}</span>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">
+                        <span className="whitespace-nowrap">{r.code}</span>
                         <span>·</span>
-                        <span className="inline-flex items-center gap-1 font-sans">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap font-sans">
                           <Avatar name={r.createdByName} size="xs" />
                           {r.createdByName}
                         </span>

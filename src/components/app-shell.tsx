@@ -236,12 +236,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </div>
 
-      {/* Quiet Bottom Audit Line */}
+      {/* Quiet Bottom Audit Line with clean spacing from corner */}
       {!isRail && (
-        <div className="mb-[28px] border-t border-line pt-[12px]">
-          <div className="flex items-center justify-between px-[6px] text-[12px] text-muted">
+        <div className="mb-[42px] border-t border-line pt-[12px]">
+          <div className="flex items-center justify-between gap-[8px] whitespace-nowrap px-[6px] text-[12px] text-muted">
             <span className="inline-flex items-center gap-[6px]">
-              <ShieldCheck className="h-[15px] w-[15px] text-ok" />
+              <ShieldCheck className="h-[15px] w-[15px] shrink-0 text-ok" />
               {metrics?.auditIntegrity.valid ? 'Ledger Verified' : 'Integrity Check'}
             </span>
             <span className="font-mono text-[11px]">{metrics?.total ?? 0} records</span>
@@ -289,9 +289,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Quiet Single-Row 58px Topbar */}
+        {/* Full-Width Single-Row 58px Topbar */}
         <header className="no-print chrome-safe sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="mx-auto flex h-[58px] max-w-[1440px] items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
+          <div className="flex h-[58px] w-full items-center justify-between gap-[12px] px-[20px] sm:px-[28px]">
             <div className="flex min-w-0 items-center gap-[10px]">
               <button
                 type="button"
@@ -470,12 +470,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-[1440px] flex-1 px-5 py-6 sm:px-7">
+        <main id="main" className="w-full flex-1 px-5 py-6 sm:px-7">
           {children}
         </main>
 
         <footer className="no-print chrome-safe border-t border-line bg-surface py-[12px] text-[12.5px] text-muted">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-[10px] px-[20px] sm:px-[28px]">
+          <div className="flex w-full flex-wrap items-center justify-between gap-[10px] px-[20px] sm:px-[28px]">
             <a
               href="https://www.prewisedigital.com/"
               target="_blank"

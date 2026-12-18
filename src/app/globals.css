@@ -1,38 +1,14 @@
 @import 'tailwindcss';
 
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Editorial Obsidian, Crisp White & Signature Gold Palette (inspired by ZOE layout):
- * Pure White canvas (#ffffff), Obsidian Black contrast (#0a0a0c),
- * Signature Warm Gold (#eab308 / #b45309 for accessible text), crisp 1px hairlines (#e5e5e7).
+ * Default Normal Theme — Editorial Obsidian, Crisp Zinc & Signature Gold:
+ * Deep Obsidian canvas (#09090b), crisp Charcoal panels (#111113),
+ * hairline borders (#27272a), Warm Gold (#eab308) CTAs and highlights.
  */
 :root {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f8f8f9;
-  --ink: #0a0a0c;
-  --muted: #52525b;
-  --line: #e4e4e7;
-  --primary: #0a0a0c;
-  --primary-fg: #ffffff;
-  --primary-soft: #fef9c3;
-  --accent: #a16207;
-  --accent-soft: #fefce8;
-  --gold: #eab308;
-  --gold-soft: #fef9c3;
-  --gold-ink: #854d0e;
-  --ok: #15803d;
-  --ok-soft: #f0fdf4;
-  --warn: #b45309;
-  --warn-soft: #fef3c7;
-  --danger: #dc2626;
-  --danger-soft: #fef2f2;
-  --elevated-shadow: none;
-  color-scheme: light;
-}
-
-[data-theme='dark'] {
   --bg: #09090b;
   --surface: #111113;
   --surface-2: #18181b;
@@ -55,6 +31,31 @@
   --danger-soft: #3b0a0a;
   --elevated-shadow: none;
   color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8f8f9;
+  --ink: #0a0a0c;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --primary: #0a0a0c;
+  --primary-fg: #ffffff;
+  --primary-soft: #fef9c3;
+  --accent: #a16207;
+  --accent-soft: #fefce8;
+  --gold: #eab308;
+  --gold-soft: #fef9c3;
+  --gold-ink: #854d0e;
+  --ok: #15803d;
+  --ok-soft: #f0fdf4;
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --elevated-shadow: none;
+  color-scheme: light;
 }
 
 @theme inline {

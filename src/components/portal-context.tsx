@@ -42,7 +42,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>([]);
   const [storageMode, setStorageMode] = useState<'memory' | 'postgres'>('memory');
   const [loadingSession, setLoadingSession] = useState(true);
-  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
+  const [theme, setThemeState] = useState<'light' | 'dark'>('dark');
   const [classicMode, setClassicModeState] = useState(false);
   const [textScale, setTextScaleState] = useState<number>(DEFAULT_TEXT_SCALE);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -83,7 +83,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   }, [refreshSession, dataVersion]);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('prewise-theme');
+    const savedTheme = localStorage.getItem('prewise-theme-v2');
     if (savedTheme === 'dark' || savedTheme === 'light') setThemeState(savedTheme);
     const savedScale = Number(localStorage.getItem('prewise-scale-v4'));
     if (Number.isFinite(savedScale) && savedScale >= MIN_TEXT_SCALE && savedScale <= MAX_TEXT_SCALE) {
@@ -94,7 +94,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem('prewise-theme', theme);
+    localStorage.setItem('prewise-theme-v2', theme);
   }, [theme]);
 
   useEffect(() => {
