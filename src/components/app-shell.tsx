@@ -189,12 +189,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <img
               src="/prewise-logo.jpg"
               alt="Prewise Digital logo"
-              className="h-[58px] w-[58px] shrink-0 rounded-full border-2 border-[#2EAF7D]/45 bg-white object-cover shadow-sm"
+              className="h-[58px] w-[58px] shrink-0 rounded-full border-2 border-[#d47147]/55 bg-white object-cover shadow-sm"
             />
             <div className="min-w-0">
               <div className="text-[16.5px] font-bold leading-[21px] text-ink">Prewise Digital</div>
               <div className="mt-[2px] text-[12.5px] leading-[16px] text-muted">Operations Desk</div>
-              <span className="mt-[4px] inline-block rounded-full bg-[#C1F6ED] px-[7px] py-[2px] text-[10px] font-bold tracking-wide text-[#02353C]">
+              <span className="mt-[4px] inline-block rounded-full bg-[#fde4d4] px-[7px] py-[2px] text-[10px] font-bold tracking-wide text-[#8f3822]">
                 WORKFLOW SUITE
               </span>
             </div>
@@ -323,19 +323,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Two-Tier Zero-Wrap Sticky Header */}
         <header className="no-print chrome-safe sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-          {/* Tier 1: Deep Teal (#02353C) Utility & Accessibility Strip */}
-          <div className="chrome-safe-xs hidden border-b border-[#064a53] bg-[#02353C] text-[#C1F6ED] sm:block">
+          {/* Tier 1: Rich Terracotta (#8f3822) Utility & Accessibility Strip */}
+          <div className="chrome-safe-xs hidden border-b border-[#7a2f1c] bg-gradient-to-r from-[#8f3822] via-[#b04e30] to-[#c76942] text-[#fff3ec] sm:block">
             <div className="mx-auto flex h-[38px] max-w-7xl items-center justify-between gap-[16px] px-[20px] sm:px-[28px]">
               <div className="flex items-center gap-[14px] whitespace-nowrap">
-                <a href="#main" className="font-medium text-[#C1F6ED] hover:text-white">
+                <a href="#main" className="font-medium text-[#fff3ec] hover:text-white">
                   Skip to main content
                 </a>
-                <span className="text-[#2EAF7D]/60">|</span>
+                <span className="text-[#f7b897]/60">|</span>
                 <a
                   href="https://www.prewisedigital.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-[5px] font-medium text-[#C1F6ED] hover:text-[#3FD0C9]"
+                  className="inline-flex items-center gap-[5px] font-medium text-[#fff3ec] hover:text-[#fde4d4]"
                 >
                   Prewise Digital <ExternalLink className="h-[11px] w-[11px]" />
                 </a>
@@ -346,14 +346,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <div
                   role="group"
                   aria-label="Text size controls"
-                  className="inline-flex items-center gap-[3px] rounded-[7px] border border-[#2EAF7D]/45 bg-[#03444c] p-[3px]"
+                  className="inline-flex items-center gap-[3px] rounded-[7px] border border-[#f7b897]/40 bg-[#732a17]/55 p-[3px]"
                 >
                   <button
                     type="button"
                     title={`Decrease text size (${Math.max(130, textScale - 10)}%)`}
                     disabled={textScale <= 130}
                     onClick={() => stepTextScale(-10)}
-                    className="cursor-pointer whitespace-nowrap rounded-[5px] px-[7px] py-[3px] font-bold leading-none text-[#C1F6ED] transition hover:bg-[#055761] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer whitespace-nowrap rounded-[5px] px-[7px] py-[3px] font-bold leading-none text-[#fff3ec] transition hover:bg-[#8f3822] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     A-
                   </button>
@@ -364,7 +364,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     onClick={() => setTextScale(170)}
                     className={cx(
                       'cursor-pointer whitespace-nowrap rounded-[5px] px-[7px] py-[3px] font-bold leading-none transition',
-                      textScale === 170 ? 'bg-[#2EAF7D] text-[#02353C]' : 'text-[#3FD0C9] hover:bg-[#055761]',
+                      textScale === 170 ? 'bg-[#ffffff] text-[#8f3822]' : 'text-[#fde4d4] hover:bg-[#8f3822]',
                     )}
                   >
                     {textScale === 170 ? 'A' : `A · ${textScale}%`}
@@ -374,7 +374,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     title={`Increase text size (${Math.min(220, textScale + 10)}%)`}
                     disabled={textScale >= 220}
                     onClick={() => stepTextScale(10)}
-                    className="cursor-pointer whitespace-nowrap rounded-[5px] px-[7px] py-[3px] font-bold leading-none text-[#C1F6ED] transition hover:bg-[#055761] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="cursor-pointer whitespace-nowrap rounded-[5px] px-[7px] py-[3px] font-bold leading-none text-[#fff3ec] transition hover:bg-[#8f3822] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     A+
                   </button>
@@ -389,8 +389,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                   className={cx(
                     'inline-flex h-[28px] cursor-pointer items-center whitespace-nowrap rounded-[7px] border px-[10px] font-semibold leading-none transition',
                     classicMode
-                      ? 'border-[#3FD0C9] bg-[#2EAF7D] text-[#02353C]'
-                      : 'border-[#2EAF7D]/45 bg-[#03444c] text-[#C1F6ED] hover:bg-[#055761]',
+                      ? 'border-white bg-white text-[#8f3822]'
+                      : 'border-[#f7b897]/40 bg-[#732a17]/55 text-[#fff3ec] hover:bg-[#8f3822]',
                   )}
                 >
                   Classic look
@@ -401,7 +401,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   aria-label="Toggle color theme"
                   onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-                  className="inline-flex h-[28px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-[7px] border border-[#2EAF7D]/45 bg-[#03444c] px-[10px] font-semibold leading-none text-[#C1F6ED] transition hover:bg-[#055761]"
+                  className="inline-flex h-[28px] cursor-pointer items-center gap-[5px] whitespace-nowrap rounded-[7px] border border-[#f7b897]/40 bg-[#732a17]/55 px-[10px] font-semibold leading-none text-[#fff3ec] transition hover:bg-[#8f3822]"
                 >
                   {theme === 'light' ? (
                     <>
@@ -409,7 +409,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     </>
                   ) : (
                     <>
-                      <Sun className="h-[13px] w-[13px] text-[#3FD0C9]" /> Light
+                      <Sun className="h-[13px] w-[13px] text-[#f7b897]" /> Light
                     </>
                   )}
                 </button>

@@ -3,59 +3,58 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Brightscout Blue-Green Architectural Palette:
- * Swatches: #C1F6ED (Seafoam Mint), #02353C (Abyssal Deep Teal),
- * #449342 (Forest Emerald), #2EAF7D (Emerald-Teal), #3FD0C9 (Aqua Cyan).
+ * Warm Terracotta, Coral & Apricot Peach Portfolio Palette:
+ * Airy Warm Peach-Ivory canvas (#fdf6f1), crisp White cards (#ffffff),
+ * Espresso Rust ink (#2b1610), Deep Terracotta (#9e3e22),
+ * Coral-Apricot primary gradient (#c6623a -> #ee986c), and Soft Apricot tint (#fde4d4).
  */
 :root {
-  --bg: #f1faf8;
+  --bg: #fdf6f1;
   --surface: #ffffff;
-  --surface-2: #e3f5f1;
-  --ink: #02353C;
-  --muted: #39666b;
-  --line: #c4e4dd;
-  --primary: #02353C;
+  --surface-2: #fbeae0;
+  --ink: #2b1610;
+  --muted: #785347;
+  --line: #ebd1c2;
+  --primary: #b8522e;
   --primary-fg: #ffffff;
-  --primary-soft: #C1F6ED;
-  --accent: #1d8a64;
-  --accent-soft: #dbf8f1;
-  --gold: #2EAF7D;
-  --gold-soft: #C1F6ED;
-  --gold-ink: #02353C;
-  --cyan-bright: #3FD0C9;
-  --ok: #449342;
-  --ok-soft: #e3f5e3;
+  --primary-soft: #fde4d4;
+  --accent: #9e3e22;
+  --accent-soft: #fce8dc;
+  --gold: #d97a4b;
+  --gold-soft: #fde4d4;
+  --gold-ink: #8f3822;
+  --ok: #15803d;
+  --ok-soft: #e6f6ec;
   --warn: #b45309;
   --warn-soft: #fef3c7;
-  --danger: #c82d1d;
+  --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  --elevated-shadow: 0 1px 2px 0 rgb(2 53 60 / 0.06), 0 1px 3px 0 rgb(2 53 60 / 0.04);
+  --elevated-shadow: 0 2px 6px -1px rgb(143 56 34 / 0.07), 0 1px 3px 0 rgb(143 56 34 / 0.04);
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #011f24;
-  --surface: #022d33;
-  --surface-2: #063d45;
-  --ink: #e4fbf7;
-  --muted: #8fc7c2;
-  --line: #105059;
-  --primary: #2EAF7D;
-  --primary-fg: #011f24;
-  --primary-soft: #094542;
-  --accent: #3FD0C9;
-  --accent-soft: #094542;
-  --gold: #3FD0C9;
-  --gold-soft: #094542;
-  --gold-ink: #C1F6ED;
-  --cyan-bright: #3FD0C9;
-  --ok: #5bbd58;
-  --ok-soft: #0e3d1a;
+  --bg: #170d0a;
+  --surface: #231511;
+  --surface-2: #321e18;
+  --ink: #faeee8;
+  --muted: #c7a295;
+  --line: #492d24;
+  --primary: #e88358;
+  --primary-fg: #1c0f0b;
+  --primary-soft: #3f2017;
+  --accent: #f3a67f;
+  --accent-soft: #3f2017;
+  --gold: #f3a67f;
+  --gold-soft: #3f2017;
+  --gold-ink: #fde4d4;
+  --ok: #4ade80;
+  --ok-soft: #103820;
   --warn: #fbbf24;
   --warn-soft: #422706;
   --danger: #f87171;
   --danger-soft: #450a0a;
-  --elevated-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4);
+  --elevated-shadow: 0 2px 6px 0 rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -135,12 +134,12 @@ body {
 }
 
 .btn-teal-primary {
-  background: linear-gradient(135deg, #02353C 0%, #197964 55%, #2EAF7D 100%);
+  background: linear-gradient(135deg, #b8522e 0%, #d47147 55%, #ee986c 100%);
   color: #ffffff;
 }
 [data-theme='dark'] .btn-teal-primary {
-  background: linear-gradient(135deg, #2EAF7D 0%, #3FD0C9 100%);
-  color: #011f24;
+  background: linear-gradient(135deg, #d47147 0%, #f3a67f 100%);
+  color: #1c0f0b;
 }
 [data-classic='true']:not([data-theme='dark']) .btn-teal-primary {
   background: var(--primary);
@@ -178,7 +177,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #2EAF7D;
+  outline: 2px solid #c6623a;
   outline-offset: 2px;
 }
 
@@ -200,7 +199,7 @@ body {
     color: #000000 !important;
   }
   .print-sheet {
-    border: 2px double #02353C !important;
+    border: 2px double #8f3822 !important;
     box-shadow: none !important;
     padding: 20px !important;
   }
