@@ -341,8 +341,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <button
                   type="button"
-                  title={`Decrease text size (${Math.max(130, textScale - 10)}%)`}
-                  disabled={textScale <= 130}
+                  title={`Decrease text size (${Math.max(100, textScale - 10)}%)`}
+                  disabled={textScale <= 100}
                   onClick={() => stepTextScale(-10)}
                   className="cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none text-muted transition hover:bg-surface hover:text-ink disabled:opacity-40"
                 >
@@ -350,20 +350,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
                 <button
                   type="button"
-                  title="Default readable size (A)"
-                  aria-pressed={textScale === 170}
-                  onClick={() => setTextScale(170)}
+                  title="Default readable size (A = 140%)"
+                  aria-pressed={textScale === 140}
+                  onClick={() => setTextScale(140)}
                   className={cx(
                     'cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none transition',
-                    textScale === 170 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
+                    textScale === 140 ? 'bg-surface text-ink shadow-2xs' : 'text-accent hover:bg-surface',
                   )}
                 >
-                  {textScale === 170 ? 'A' : `${textScale}%`}
+                  {textScale === 140 ? 'A' : `${textScale}%`}
                 </button>
                 <button
                   type="button"
-                  title={`Increase text size (${Math.min(220, textScale + 10)}%)`}
-                  disabled={textScale >= 220}
+                  title={`Increase text size (${Math.min(200, textScale + 10)}%)`}
+                  disabled={textScale >= 200}
                   onClick={() => stepTextScale(10)}
                   className="cursor-pointer whitespace-nowrap rounded-[5px] px-[6px] py-[4px] text-[12px] font-semibold leading-none text-muted transition hover:bg-surface hover:text-ink disabled:opacity-40"
                 >

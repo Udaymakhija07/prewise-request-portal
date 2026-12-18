@@ -85,7 +85,7 @@
 }
 
 html {
-  font-size: var(--text-scale, 170%);
+  font-size: var(--text-scale, 140%);
 }
 
 .chrome-safe {
