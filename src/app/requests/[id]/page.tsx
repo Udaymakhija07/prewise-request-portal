@@ -4,10 +4,13 @@ import {
   ArrowLeft,
   Ban,
   CheckCircle2,
+  CopyPlus,
+  Download,
   ListChecks,
   Lock,
   MessageSquare,
   Pencil,
+  Printer,
   Send,
   ShieldCheck,
   Sparkles,
@@ -15,7 +18,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { confettiBurst } from '@/components/celebrate';
 import { usePortal } from '@/components/portal-context';
@@ -32,7 +35,9 @@ interface AvailableTransition {
 
 export default function RequestDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { actor, notify, bumpData, dataVersion } = usePortal();
+  const [cloning, setCloning] = useState(false);
 
   const [request, setRequest] = useState<WorkflowRequest | null>(null);
   const [transitions, setTransitions] = useState<AvailableTransition[]>([]);
@@ -198,6 +203,35 @@ export default function RequestDetailPage() {
     }
   }
 
+  async function handleCloneRequest() {
+    setCloning(true);
+    try {
+      const res = await fetch(`/api/requests/${id}/clone`, { method: 'POST' });
+      const json = (await res.json()) as { request?: WorkflowRequest; error?: { message: string } };
+      if (!res.ok || !json.request) throw new Error(json.error?.message ?? 'Clone failed.');
+      notify(`Cloned as ${json.request.code} (Draft).`, 'ok');
+      bumpData();
+      router.push(`/requests/${json.request.id}`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Unable to clone request.');
+    } finally {
+      setCloning(false);
+    }
+  }
+
+  function exportProofJson() {
+    if (!request) return;
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), chainValid, request }, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${request.code}-audit-dossier.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   if (loading && !request) return <Spinner label="Loading request details…" />;
   if (err && !request) {
     return (
@@ -228,9 +262,20 @@ export default function RequestDetailPage() {
         title={request.title}
         description={`${request.code} · Created by ${request.createdByName} on ${formatIso(request.createdAt)}`}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-print flex flex-wrap items-center gap-2">
             <PriorityBadge priority={request.priority} />
             <StatusBadge status={request.status} />
+            {actor?.role === 'Creator' && (
+              <Button variant="secondary" size="sm" loading={cloning} onClick={() => void handleCloneRequest()}>
+                <CopyPlus className="size-3.5" /> Clone Draft
+              </Button>
+            )}
+            <Button variant="secondary" size="sm" onClick={exportProofJson}>
+              <Download className="size-3.5" /> Proof JSON
+            </Button>
+            <Button variant="secondary" size="sm" onClick={() => window.print()}>
+              <Printer className="size-3.5" /> Print Dossier
+            </Button>
             {canEdit && !editing && (
               <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                 <Pencil className="size-3.5" /> Edit Draft
@@ -239,6 +284,35 @@ export default function RequestDetailPage() {
           </div>
         }
       />
+
+      {/* Governance Readiness Strip */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border border-line bg-surface p-3.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">Checklist Readiness</div>
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-lg font-bold tabular-nums text-ink">{checklistTotal ? `${checklistPct}%` : 'No Items'}</span>
+            <Badge tone={checklistTotal === 0 || checklistPct === 100 ? 'ok' : 'warn'}>
+              {checklistDone}/{checklistTotal} checked
+            </Badge>
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-3.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">AI Risk Posture</div>
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-sm font-bold text-ink">{request.extractedMeta?.riskLevel ?? 'Standard'} Risk</span>
+            <Badge tone={request.extractedMeta?.riskLevel === 'High' ? 'danger' : request.extractedMeta?.riskLevel === 'Medium' ? 'warn' : 'ok'}>
+              {request.extractedMeta?.complianceFlags?.[0] ?? 'Policy Checked'}
+            </Badge>
+          </div>
+        </div>
+        <div className="rounded-xl border border-line bg-surface p-3.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">SHA-256 Chain Proof</div>
+          <div className="mt-1 flex items-center justify-between">
+            <span className="text-sm font-bold text-ink">{request.events.length} Sealed Events</span>
+            <Badge tone={chainValid ? 'ok' : 'danger'}>{chainValid ? 'Chain Verified' : 'Integrity Alert'}</Badge>
+          </div>
+        </div>
+      </div>
 
       <WorkflowStepper status={request.status} />
 

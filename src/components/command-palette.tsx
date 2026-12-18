@@ -84,9 +84,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
     const nav = [
       { id: 'nav-dash', label: 'Go to Dashboard', href: '/', icon: LayoutDashboard },
-      { id: 'nav-req', label: 'Open Requests (Table & Board)', href: '/requests', icon: ListChecks },
+      { id: 'nav-mywork', label: 'Open My Workspace (Role Queue & Checklists)', href: '/my-work', icon: LayoutDashboard },
+      { id: 'nav-req', label: 'Open All Requests (Table, Batch & Kanban)', href: '/requests', icon: ListChecks },
       { id: 'nav-new', label: 'Create New Request + AI Intake', href: '/requests/new', icon: FilePlus2 },
+      { id: 'nav-tpl', label: 'Browse Governance Blueprints & Policies', href: '/templates', icon: GitBranch },
       { id: 'nav-analytics', label: 'Open MIS Analytics & Print Report', href: '/analytics', icon: ChartNoAxesCombined },
+      { id: 'nav-perf', label: 'View Team Performance & KPI Leaderboard', href: '/performance', icon: UserCheck },
       { id: 'nav-workflow', label: 'Open State Machine & RBAC Lab', href: '/workflow', icon: GitBranch },
       { id: 'nav-audit', label: 'Inspect SHA-256 Audit Ledger', href: '/audit', icon: ScrollText },
     ];

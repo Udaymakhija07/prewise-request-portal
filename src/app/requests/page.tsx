@@ -1,26 +1,32 @@
 'use client';
 
-import { ArrowUpRight, FilePlus2, Kanban, List, Search } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Download, FilePlus2, Kanban, List, Search, Send, X, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { confettiBurst } from '@/components/celebrate';
 import { usePortal } from '@/components/portal-context';
 import { RequestQuickDrawer } from '@/components/request-drawer';
 import { Avatar, DueBadge, formatUsd, PriorityBadge, relativeTime, StatusBadge } from '@/components/status-ui';
 import { Alert, Badge, Button, cx, Empty, Input, PageHeader, Select, Spinner, Table, Td, Th } from '@/components/ui';
 import { CATEGORIES, PRIORITIES, REQUEST_STATUSES, type Category, type DashboardMetrics, type Priority, type RequestStatus, type WorkflowRequest } from '@/lib/types';
+import type { TargetTransitionStatus } from '@/lib/workflow';
 
 type TabStatus = 'All' | RequestStatus;
 type ViewMode = 'list' | 'board';
 
 export default function RequestsPage() {
-  const { actor, dataVersion } = usePortal();
+  const { actor, notify, bumpData, dataVersion } = usePortal();
   const [view, setView] = useState<ViewMode>('list');
   const [tab, setTab] = useState<TabStatus>('All');
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState<'' | Priority>('');
   const [category, setCategory] = useState<'' | Category>('');
   const [mineOnly, setMineOnly] = useState(false);
+  const [overdueOnly, setOverdueOnly] = useState(false);
   const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [batchRemarks, setBatchRemarks] = useState('');
+  const [batchBusy, setBatchBusy] = useState(false);
 
   const [requests, setRequests] = useState<WorkflowRequest[]>([]);
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
@@ -62,6 +68,83 @@ export default function RequestsPage() {
       active = false;
     };
   }, [view, tab, priority, category, search, mineOnly, dataVersion]);
+
+  const visibleRequests = useMemo(() => {
+    if (!overdueOnly) return requests;
+    const now = Date.now();
+    return requests.filter(
+      (r) =>
+        r.dueDate &&
+        r.status !== 'Approved' &&
+        r.status !== 'Cancelled' &&
+        Date.parse(`${r.dueDate}T23:59:59Z`) < now,
+    );
+  }, [overdueOnly, requests]);
+
+  function toggleOne(id: string) {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function toggleAll() {
+    if (selectedIds.length === visibleRequests.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(visibleRequests.map((r) => r.id));
+    }
+  }
+
+  async function runBatch(targetStatus: TargetTransitionStatus) {
+    if (!selectedIds.length) return;
+    setBatchBusy(true);
+    try {
+      const res = await fetch('/api/requests/batch-transition', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ids: selectedIds,
+          targetStatus,
+          remarks: batchRemarks.trim() || undefined,
+        }),
+      });
+      const json = (await res.json()) as {
+        succeeded?: WorkflowRequest[];
+        failed?: { id: string; code: string; message: string }[];
+        error?: { message: string };
+      };
+      const okCount = json.succeeded?.length ?? 0;
+      const failCount = json.failed?.length ?? 0;
+      if (okCount > 0) {
+        if (targetStatus === 'Approved') confettiBurst();
+        notify(
+          `Batch ${targetStatus}: ${okCount} succeeded${failCount ? `, ${failCount} blocked by RBAC/state policy` : ''}.`,
+          failCount ? 'warn' : 'ok',
+        );
+        setSelectedIds([]);
+        setBatchRemarks('');
+        bumpData();
+      } else {
+        const reason = json.failed?.[0]?.message || json.error?.message || 'All selected items blocked by policy.';
+        notify(reason, 'danger');
+      }
+    } finally {
+      setBatchBusy(false);
+    }
+  }
+
+  function exportSelectedCsv() {
+    const picked = visibleRequests.filter((r) => selectedIds.includes(r.id));
+    const header = ['Code', 'Title', 'Category', 'Priority', 'Status', 'Creator', 'EstimatedCostUSD', 'DueDate'];
+    const lines = picked.map((r) =>
+      [r.code, `"${r.title.replace(/"/g, '""')}"`, r.category, r.priority, r.status, r.createdByName, r.estimatedCostUsd ?? '', r.dueDate ?? ''].join(','),
+    );
+    const blob = new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `prewise-selected-${picked.length}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const tabs: TabStatus[] = ['All', ...REQUEST_STATUSES];
 
@@ -132,7 +215,7 @@ export default function RequestsPage() {
       )}
 
       {/* Filter Bar */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_160px_200px_auto]">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_150px_190px_auto_auto]">
         <div className="relative">
           <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted" />
           <Input
@@ -168,7 +251,55 @@ export default function RequestsPage() {
           />
           Created by me
         </label>
+        <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={overdueOnly}
+            onChange={(e) => setOverdueOnly(e.target.checked)}
+            className="size-4 accent-danger"
+          />
+          Overdue SLA
+        </label>
       </div>
+
+      {/* Batch Triage Action Bar */}
+      {view === 'list' && selectedIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary-soft/60 px-4 py-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+            <Badge tone="accent">{selectedIds.length} selected</Badge>
+            <span>Batch RBAC Governance Actions</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              aria-label="Batch decision remarks"
+              placeholder="Optional remarks (min 10 chars to reject)…"
+              value={batchRemarks}
+              onChange={(e) => setBatchRemarks(e.target.value)}
+              className="h-8 w-56 text-xs"
+            />
+            {actor?.role === 'Reviewer' ? (
+              <>
+                <Button size="sm" variant="ok" loading={batchBusy} onClick={() => runBatch('Approved')}>
+                  <CheckCircle2 className="size-3.5" /> Approve
+                </Button>
+                <Button size="sm" variant="danger" loading={batchBusy} onClick={() => runBatch('Rejected')}>
+                  <XCircle className="size-3.5" /> Reject
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" loading={batchBusy} onClick={() => runBatch('Submitted')}>
+                <Send className="size-3.5" /> Submit Selected
+              </Button>
+            )}
+            <Button size="sm" variant="secondary" onClick={exportSelectedCsv}>
+              <Download className="size-3.5" /> CSV
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])}>
+              <X className="size-3.5" /> Clear
+            </Button>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <Spinner />
@@ -178,7 +309,7 @@ export default function RequestsPage() {
         /* 5-Column Kanban Workflow Board */
         <div className="grid gap-4 overflow-x-auto pb-2 md:grid-cols-2 xl:grid-cols-5">
           {REQUEST_STATUSES.map((colStatus) => {
-            const colItems = requests.filter((r) => r.status === colStatus);
+            const colItems = visibleRequests.filter((r) => r.status === colStatus);
             return (
               <div key={colStatus} className="flex min-w-[230px] flex-col rounded-xl border border-line bg-surface-2/50 p-3">
                 <div className="mb-3 flex items-center justify-between">
@@ -231,13 +362,22 @@ export default function RequestsPage() {
             );
           })}
         </div>
-      ) : requests.length === 0 ? (
+      ) : visibleRequests.length === 0 ? (
         <Empty title="No matching requests">Adjust your filters or create a new request.</Empty>
       ) : (
         /* High-Density Table View */
         <Table>
           <thead>
             <tr>
+              <Th className="w-9 pr-1">
+                <input
+                  type="checkbox"
+                  aria-label="Select all visible requests"
+                  checked={visibleRequests.length > 0 && selectedIds.length === visibleRequests.length}
+                  onChange={toggleAll}
+                  className="size-4 accent-primary cursor-pointer"
+                />
+              </Th>
               <Th>Request</Th>
               <Th className="hidden lg:table-cell">Category</Th>
               <Th>Priority</Th>
@@ -249,10 +389,24 @@ export default function RequestsPage() {
             </tr>
           </thead>
           <tbody>
-            {requests.map((r) => {
+            {visibleRequests.map((r) => {
               const doneChk = r.checklist.filter((c) => c.done).length;
+              const isSelected = selectedIds.includes(r.id);
               return (
-                <tr key={r.id} onClick={() => setDrawerId(r.id)} className="cursor-pointer transition hover:bg-surface-2/70">
+                <tr
+                  key={r.id}
+                  onClick={() => setDrawerId(r.id)}
+                  className={cx('cursor-pointer transition hover:bg-surface-2/70', isSelected && 'bg-accent-soft/40')}
+                >
+                  <Td className="w-9 pr-1" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${r.code}`}
+                      checked={isSelected}
+                      onChange={() => toggleOne(r.id)}
+                      className="size-4 accent-primary cursor-pointer"
+                    />
+                  </Td>
                   <Td>
                     <div className="font-semibold text-ink">{r.title}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted">

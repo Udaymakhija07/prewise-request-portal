@@ -1,11 +1,12 @@
 'use client';
 
-import { ArrowLeft, Send, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowLeft, CheckSquare, Layers, Plus, Send, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { usePortal } from '@/components/portal-context';
 import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Textarea } from '@/components/ui';
+import { getBlueprintById, REQUEST_BLUEPRINTS } from '@/lib/templates';
 import { CATEGORIES, PRIORITIES, type Category, type ExtractedMetadata, type Priority } from '@/lib/types';
 
 const SAMPLE_NOTES = [
@@ -42,8 +43,32 @@ export default function NewRequestPage() {
   const [priority, setPriority] = useState<Priority>('Medium');
   const [estimatedCost, setEstimatedCost] = useState('');
   const [dueDate, setDueDate] = useState('');
+  const [checklistItems, setChecklistItems] = useState<string[]>([]);
+  const [newCheckLabel, setNewCheckLabel] = useState('');
+  const [activeBlueprintName, setActiveBlueprintName] = useState<string | null>(null);
   const [submittingMode, setSubmittingMode] = useState<'draft' | 'submit' | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  function applyBlueprint(bpId: string) {
+    const bp = getBlueprintById(bpId);
+    if (!bp) return;
+    setTitle(bp.titleTemplate);
+    setDescription(bp.descriptionTemplate);
+    setCategory(bp.category);
+    setPriority(bp.priority);
+    setEstimatedCost(bp.estimatedCostUsd !== null ? String(bp.estimatedCostUsd) : '');
+    const due = new Date(Date.now() + bp.defaultDueDays * 86_400_000).toISOString().slice(0, 10);
+    setDueDate(due);
+    setChecklistItems([...bp.checklist]);
+    setActiveBlueprintName(`${bp.code} · ${bp.name}`);
+    notify(`Applied blueprint: ${bp.name}`, 'ok');
+  }
+
+  useEffect(() => {
+    const bpParam = new URLSearchParams(window.location.search).get('blueprint');
+    if (bpParam) applyBlueprint(bpParam);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleExtract() {
     setErr(null);
@@ -76,6 +101,9 @@ export default function NewRequestPage() {
       setEstimatedCost(ex.estimatedCostUsd !== null ? String(ex.estimatedCostUsd) : '');
       setDueDate(ex.dueDate ?? '');
       setExtractedMeta(ex.extractedMeta);
+      if (checklistItems.length === 0 && ex.extractedMeta.actionItems.length > 0) {
+        setChecklistItems(ex.extractedMeta.actionItems.slice(0, 5));
+      }
       notify(`Extracted structured fields (${ex.extractedMeta.source} mode).`, 'ok');
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Extraction failed.');
@@ -99,6 +127,7 @@ export default function NewRequestPage() {
           estimatedCostUsd: estimatedCost.trim() ? Number(estimatedCost) : null,
           dueDate: dueDate.trim() || null,
           extractedMeta,
+          checklist: checklistItems.filter((c) => c.trim().length >= 2),
         }),
       });
       const createJson = (await createRes.json()) as {
@@ -162,8 +191,38 @@ export default function NewRequestPage() {
 
       <PageHeader
         title="New Request"
-        description="Prepare a structured request manually or extract fields automatically from unstructured notes."
+        description="Start from a Governance Blueprint, paste unstructured notes for AI extraction, or configure scope manually."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              aria-label="Apply blueprint template"
+              value=""
+              onChange={(e) => {
+                if (e.target.value) applyBlueprint(e.target.value);
+              }}
+              className="h-8 w-52 text-xs"
+            >
+              <option value="">Load Governance Blueprint…</option>
+              {REQUEST_BLUEPRINTS.map((bp) => (
+                <option key={bp.id} value={bp.id}>
+                  {bp.code} · {bp.name}
+                </option>
+              ))}
+            </Select>
+            <Link href="/templates">
+              <Button variant="secondary" size="sm">
+                <Layers className="size-3.5" /> Catalogue
+              </Button>
+            </Link>
+          </div>
+        }
       />
+
+      {activeBlueprintName && (
+        <Alert tone="accent" title="Blueprint Loaded">
+          Pre-populated from <strong>{activeBlueprintName}</strong>. Review fields and verification checklist items before saving.
+        </Alert>
+      )}
 
       {err && <Alert title="Validation / Workflow Error">{err}</Alert>}
 
@@ -240,6 +299,75 @@ export default function NewRequestPage() {
               </Field>
             </div>
 
+            {/* Pre-submission Verification Checklist Builder */}
+            <div className="rounded-xl border border-line bg-surface-2/40 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <CheckSquare className="size-4 text-accent" />
+                  <span className="text-xs font-bold uppercase tracking-wide text-ink">Verification Checklist ({checklistItems.length})</span>
+                </div>
+                {extractedMeta && extractedMeta.actionItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setChecklistItems(extractedMeta.actionItems)}
+                    className="cursor-pointer text-[11px] font-semibold text-accent hover:underline"
+                  >
+                    Import from AI Action Items
+                  </button>
+                )}
+              </div>
+
+              {checklistItems.length > 0 && (
+                <ul className="space-y-1.5">
+                  {checklistItems.map((item, idx) => (
+                    <li key={idx} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs">
+                      <span className="text-ink">{item}</span>
+                      <button
+                        type="button"
+                        aria-label="Remove checklist item"
+                        onClick={() => setChecklistItems((prev) => prev.filter((_, i) => i !== idx))}
+                        className="cursor-pointer text-muted hover:text-danger"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Add verification gate (e.g., Load test validated in staging)…"
+                  value={newCheckLabel}
+                  onChange={(e) => setNewCheckLabel(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const v = newCheckLabel.trim();
+                      if (v.length >= 2) {
+                        setChecklistItems((prev) => [...prev, v]);
+                        setNewCheckLabel('');
+                      }
+                    }
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const v = newCheckLabel.trim();
+                    if (v.length >= 2) {
+                      setChecklistItems((prev) => [...prev, v]);
+                      setNewCheckLabel('');
+                    }
+                  }}
+                >
+                  <Plus className="size-3.5" /> Add
+                </Button>
+              </div>
+            </div>
+
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4">
               <Button type="submit" variant="secondary" loading={submittingMode === 'draft'} disabled={submittingMode !== null}>
                 Save as Draft
@@ -305,14 +433,30 @@ export default function NewRequestPage() {
 
           {extractedMeta && (
             <Card>
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-muted">Extracted Insights</span>
-                <Badge tone="ok">{Math.round(extractedMeta.confidence * 100)}% confidence</Badge>
+                <div className="flex items-center gap-1.5">
+                  {extractedMeta.riskLevel && (
+                    <Badge tone={extractedMeta.riskLevel === 'High' ? 'danger' : extractedMeta.riskLevel === 'Medium' ? 'warn' : 'ok'}>
+                      {extractedMeta.riskLevel} Risk
+                    </Badge>
+                  )}
+                  <Badge tone="ok">{Math.round(extractedMeta.confidence * 100)}% conf.</Badge>
+                </div>
               </div>
               <p className="text-xs text-ink">{extractedMeta.summary}</p>
               <p className="mt-2 text-xs text-muted">
                 <strong>Impact:</strong> {extractedMeta.estimatedImpact}
               </p>
+              {extractedMeta.complianceFlags && extractedMeta.complianceFlags.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {extractedMeta.complianceFlags.map((flag) => (
+                    <Badge key={flag} tone="accent">
+                      {flag}
+                    </Badge>
+                  ))}
+                </div>
+              )}
               {extractedMeta.actionItems.length > 0 && (
                 <div className="mt-3">
                   <div className="text-[11px] font-semibold uppercase text-muted">Action Items</div>

@@ -3,21 +3,24 @@
 import {
   Activity,
   ArrowRight,
+  Award,
   CheckCircle2,
   Clock,
   Download,
   FileEdit,
   FilePlus2,
   Gauge,
+  Layers,
   ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { InteractiveDonutChart, VelocityBarChart } from '@/components/charts';
 import { usePortal } from '@/components/portal-context';
 import { RequestQuickDrawer } from '@/components/request-drawer';
 import { Avatar, DueBadge, formatUsd, PriorityBadge, relativeTime, StatusBadge } from '@/components/status-ui';
-import { Alert, Button, Card, Empty, PageHeader, Spinner, StatCard, Table, Td, Th } from '@/components/ui';
-import { CATEGORIES, REQUEST_STATUSES, type AuditEvent, type DashboardMetrics, type WorkflowRequest } from '@/lib/types';
+import { Alert, Badge, Button, Card, Empty, PageHeader, Spinner, StatCard, Table, Td, Th } from '@/components/ui';
+import { CATEGORIES, type AuditEvent, type DashboardMetrics, type WorkflowRequest } from '@/lib/types';
 
 type FeedEvent = AuditEvent & { requestCode: string; requestTitle: string };
 
@@ -74,6 +77,29 @@ export default function DashboardPage() {
 
   const maxCat = Math.max(1, ...CATEGORIES.map((c) => metrics.byCategory[c]));
 
+  const donutSegments = [
+    { label: 'Approved', value: metrics.byStatus.Approved, color: 'var(--ok)' },
+    { label: 'Submitted', value: metrics.byStatus.Submitted, color: 'var(--warn)' },
+    { label: 'Draft', value: metrics.byStatus.Draft, color: 'var(--primary)' },
+    { label: 'Rejected', value: metrics.byStatus.Rejected, color: 'var(--danger)' },
+    { label: 'Cancelled', value: metrics.byStatus.Cancelled, color: 'var(--muted)' },
+  ];
+
+  // Build daily intake velocity buckets from createdAt dates
+  const dayBuckets = new Map<string, { label: string; count: number; costUsd: number }>();
+  for (const r of requests) {
+    const key = r.createdAt.slice(0, 10);
+    const label = key.slice(5);
+    const cur = dayBuckets.get(key) ?? { label, count: 0, costUsd: 0 };
+    cur.count += 1;
+    cur.costUsd += r.estimatedCostUsd ?? 0;
+    dayBuckets.set(key, cur);
+  }
+  const velocityData = Array.from(dayBuckets.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-7)
+    .map(([, v]) => v);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -81,6 +107,16 @@ export default function DashboardPage() {
         description={`${actor.designation} · ${actor.department}`}
         actions={
           <>
+            <Link href="/my-work">
+              <Button variant="secondary" size="sm">
+                My Workspace
+              </Button>
+            </Link>
+            <Link href="/templates">
+              <Button variant="secondary" size="sm">
+                <Layers className="size-3.5" /> Blueprints
+              </Button>
+            </Link>
             <a
               href="/api/analytics?format=csv"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink transition hover:bg-surface-2"
@@ -234,66 +270,62 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Bottom Analytics Snapshot Strip */}
+      {/* Interactive Charts + Category & Governance Snapshot */}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-bold text-ink">Lifecycle Distribution</h2>
-          <div className="space-y-2.5">
-            {REQUEST_STATUSES.map((st) => {
-              const count = metrics.byStatus[st];
-              const pct = metrics.total ? Math.round((count / metrics.total) * 100) : 0;
-              return (
-                <div key={st} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <StatusBadge status={st} />
-                    <span className="font-mono font-semibold text-ink">
-                      {count} <span className="font-normal text-muted">({pct}%)</span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-ink">Lifecycle Donut</h2>
+            <Badge tone="neutral">{metrics.total} total</Badge>
           </div>
+          <InteractiveDonutChart
+            segments={donutSegments}
+            centerValue={metrics.approvalRatePct !== null ? `${metrics.approvalRatePct}%` : '—'}
+            centerLabel="Approved"
+          />
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-bold text-ink">Requests by Category</h2>
-          <div className="space-y-2.5">
-            {CATEGORIES.map((cat) => {
-              const count = metrics.byCategory[cat];
-              const pct = Math.round((count / maxCat) * 100);
-              return (
-                <div key={cat} className="text-xs">
-                  <div className="mb-1 flex justify-between">
-                    <span className="text-muted">{cat}</span>
-                    <span className="font-mono font-semibold text-ink">{count}</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                    <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-ink">Intake Velocity &amp; Spend</h2>
+            <Link href="/analytics" className="text-xs font-semibold text-accent hover:underline">
+              Full MIS
+            </Link>
           </div>
+          <p className="text-xs text-muted">Hover bars to inspect daily request volume and budget scope.</p>
+          <VelocityBarChart data={velocityData} />
         </Card>
 
         <Card className="flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="size-5 text-ok" />
-              <h2 className="text-sm font-bold text-ink">Cryptographic Integrity</h2>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="size-5 text-ok" />
+                <h2 className="text-sm font-bold text-ink">Governance &amp; KPIs</h2>
+              </div>
+              <Badge tone="ok">{metrics.auditIntegrity.totalEvents} events</Badge>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Every state transition computes a SHA-256 hash linked to its predecessor. Issue signed MIS snapshots or verify any printed governance report publicly.
-            </p>
+            <div className="mt-3 space-y-2">
+              {CATEGORIES.slice(0, 4).map((cat) => {
+                const count = metrics.byCategory[cat];
+                const pct = Math.round((count / maxCat) * 100);
+                return (
+                  <div key={cat} className="text-xs">
+                    <div className="mb-1 flex justify-between">
+                      <span className="text-muted">{cat}</span>
+                      <span className="font-mono font-semibold text-ink">{count}</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
+                      <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/analytics">
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3">
+            <Link href="/performance">
               <Button variant="secondary" size="sm">
-                MIS Analytics
+                <Award className="size-3.5" /> Team KPIs
               </Button>
             </Link>
             <Link href="/workflow">

@@ -1,12 +1,15 @@
 'use client';
 
 import {
+  Award,
   BadgeCheck,
   Bell,
+  BriefcaseBusiness,
   ChartNoAxesCombined,
   Database,
   FilePlus2,
   GitBranch,
+  Layers,
   LayoutDashboard,
   ListChecks,
   Menu,
@@ -37,12 +40,18 @@ interface NavItem {
 
 const WORKSPACE_NAV: NavItem[] = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/requests', label: 'Requests', icon: ListChecks },
+  { href: '/my-work', label: 'My Workspace', icon: BriefcaseBusiness },
+  { href: '/requests', label: 'All Requests', icon: ListChecks },
   { href: '/requests/new', label: 'New Request', icon: FilePlus2, creatorOnly: true },
+  { href: '/templates', label: 'Blueprints', icon: Layers },
+];
+
+const INTELLIGENCE_NAV: NavItem[] = [
+  { href: '/analytics', label: 'MIS Analytics', icon: ChartNoAxesCombined },
+  { href: '/performance', label: 'Team & KPIs', icon: Award },
 ];
 
 const GOVERNANCE_NAV: NavItem[] = [
-  { href: '/analytics', label: 'MIS Analytics', icon: ChartNoAxesCombined },
   { href: '/workflow', label: 'State & RBAC Lab', icon: GitBranch },
   { href: '/audit', label: 'Audit Ledger', icon: ScrollText },
   { href: '/verify', label: 'Verify Report', icon: BadgeCheck },
@@ -50,9 +59,12 @@ const GOVERNANCE_NAV: NavItem[] = [
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/': 'Dashboard',
-  '/requests': 'Requests',
+  '/my-work': 'My Workspace',
+  '/requests': 'All Requests',
   '/requests/new': 'New Request',
+  '/templates': 'Blueprints & Policy',
   '/analytics': 'MIS Analytics',
+  '/performance': 'Team & KPIs',
   '/workflow': 'State & RBAC Lab',
   '/audit': 'Audit Ledger',
   '/verify': 'Verify Report',
@@ -129,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pendingBadge = actor?.role === 'Reviewer' ? metrics?.byStatus.Submitted : metrics?.byStatus.Draft;
 
   const renderLink = (item: NavItem) => {
-    const all = [...WORKSPACE_NAV, ...GOVERNANCE_NAV];
+    const all = [...WORKSPACE_NAV, ...INTELLIGENCE_NAV, ...GOVERNANCE_NAV];
     const active =
       item.href === '/'
         ? pathname === '/'
@@ -161,6 +173,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {pendingBadge}
           </span>
         )}
+        {item.href === '/my-work' && !!pendingBadge && (
+          <span className="size-2 rounded-full bg-gold" aria-hidden />
+        )}
       </Link>
     );
   };
@@ -186,6 +201,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="space-y-0.5">
               {WORKSPACE_NAV.filter((i) => !i.creatorOnly || actor?.role === 'Creator').map(renderLink)}
             </div>
+          </div>
+          <div>
+            <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">Intelligence</div>
+            <div className="space-y-0.5">{INTELLIGENCE_NAV.map(renderLink)}</div>
           </div>
           <div>
             <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-muted">Governance</div>
