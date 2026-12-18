@@ -11,7 +11,6 @@ import {
   ExternalLink,
   FilePlus2,
   GitBranch,
-  Layers,
   LayoutDashboard,
   ListChecks,
   Menu,
@@ -46,7 +45,6 @@ const WORKSPACE_NAV: NavItem[] = [
   { href: '/my-work', label: 'My Workspace', icon: BriefcaseBusiness },
   { href: '/requests', label: 'All Requests', icon: ListChecks },
   { href: '/requests/new', label: 'New Request', icon: FilePlus2, creatorOnly: true },
-  { href: '/templates', label: 'Blueprints', icon: Layers },
 ];
 
 const CELLS_NAV: NavItem[] = [
@@ -72,7 +70,6 @@ const BREADCRUMB_MAP: Record<string, string> = {
   '/my-work': 'My Workspace',
   '/requests': 'All Requests',
   '/requests/new': 'New Request',
-  '/templates': 'Blueprints & Policies',
   '/cells': 'Operational Cells',
   '/cells/videos': 'Cell Video Briefings',
   '/cells/analytics': 'Cell Analytics',

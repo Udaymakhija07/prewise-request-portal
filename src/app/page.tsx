@@ -10,7 +10,6 @@ import {
   FileEdit,
   FilePlus2,
   Gauge,
-  Layers,
   ShieldCheck,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -110,11 +109,6 @@ export default function DashboardPage() {
             <Link href="/my-work">
               <Button variant="secondary" size="sm">
                 My Workspace
-              </Button>
-            </Link>
-            <Link href="/templates">
-              <Button variant="secondary" size="sm">
-                <Layers className="size-3.5" /> Blueprints
               </Button>
             </Link>
             <a

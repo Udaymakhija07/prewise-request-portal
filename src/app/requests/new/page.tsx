@@ -1,12 +1,11 @@
 'use client';
 
-import { ArrowLeft, CheckSquare, Layers, Plus, Send, Sparkles, Trash2, Wand2 } from 'lucide-react';
+import { ArrowLeft, CheckSquare, Plus, Send, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { usePortal } from '@/components/portal-context';
 import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select, Textarea } from '@/components/ui';
-import { getBlueprintById, REQUEST_BLUEPRINTS } from '@/lib/templates';
 import { CATEGORIES, PRIORITIES, type Category, type ExtractedMetadata, type Priority } from '@/lib/types';
 
 const SAMPLE_NOTES = [
@@ -45,30 +44,8 @@ export default function NewRequestPage() {
   const [dueDate, setDueDate] = useState('');
   const [checklistItems, setChecklistItems] = useState<string[]>([]);
   const [newCheckLabel, setNewCheckLabel] = useState('');
-  const [activeBlueprintName, setActiveBlueprintName] = useState<string | null>(null);
   const [submittingMode, setSubmittingMode] = useState<'draft' | 'submit' | null>(null);
   const [err, setErr] = useState<string | null>(null);
-
-  function applyBlueprint(bpId: string) {
-    const bp = getBlueprintById(bpId);
-    if (!bp) return;
-    setTitle(bp.titleTemplate);
-    setDescription(bp.descriptionTemplate);
-    setCategory(bp.category);
-    setPriority(bp.priority);
-    setEstimatedCost(bp.estimatedCostUsd !== null ? String(bp.estimatedCostUsd) : '');
-    const due = new Date(Date.now() + bp.defaultDueDays * 86_400_000).toISOString().slice(0, 10);
-    setDueDate(due);
-    setChecklistItems([...bp.checklist]);
-    setActiveBlueprintName(`${bp.code} · ${bp.name}`);
-    notify(`Applied blueprint: ${bp.name}`, 'ok');
-  }
-
-  useEffect(() => {
-    const bpParam = new URLSearchParams(window.location.search).get('blueprint');
-    if (bpParam) applyBlueprint(bpParam);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   async function handleExtract() {
     setErr(null);
@@ -191,38 +168,8 @@ export default function NewRequestPage() {
 
       <PageHeader
         title="New Request"
-        description="Start from a Governance Blueprint, paste unstructured notes for AI extraction, or configure scope manually."
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Select
-              aria-label="Apply blueprint template"
-              value=""
-              onChange={(e) => {
-                if (e.target.value) applyBlueprint(e.target.value);
-              }}
-              className="h-8 w-52 text-xs"
-            >
-              <option value="">Load Governance Blueprint…</option>
-              {REQUEST_BLUEPRINTS.map((bp) => (
-                <option key={bp.id} value={bp.id}>
-                  {bp.code} · {bp.name}
-                </option>
-              ))}
-            </Select>
-            <Link href="/templates">
-              <Button variant="secondary" size="sm">
-                <Layers className="size-3.5" /> Catalogue
-              </Button>
-            </Link>
-          </div>
-        }
+        description="Paste unstructured notes for instant AI extraction, or configure structured fields and checklist items manually."
       />
-
-      {activeBlueprintName && (
-        <Alert tone="accent" title="Blueprint Loaded">
-          Pre-populated from <strong>{activeBlueprintName}</strong>. Review fields and verification checklist items before saving.
-        </Alert>
-      )}
 
       {err && <Alert title="Validation / Workflow Error">{err}</Alert>}
 

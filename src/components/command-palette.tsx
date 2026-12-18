@@ -87,7 +87,6 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       { id: 'nav-mywork', label: 'Open My Workspace (Role Queue & Checklists)', href: '/my-work', icon: LayoutDashboard },
       { id: 'nav-req', label: 'Open All Requests (Table, Batch & Kanban)', href: '/requests', icon: ListChecks },
       { id: 'nav-new', label: 'Create New Request + AI Intake', href: '/requests/new', icon: FilePlus2 },
-      { id: 'nav-tpl', label: 'Browse Governance Blueprints & Policies', href: '/templates', icon: GitBranch },
       { id: 'nav-cells', label: 'Open Operational Cells Directory', href: '/cells', icon: LayoutDashboard },
       { id: 'nav-videos', label: 'Watch & Record Cell Briefing Videos', href: '/cells/videos', icon: LayoutDashboard },
       { id: 'nav-cell-ana', label: 'Open Cell Goal & Video Analytics', href: '/cells/analytics', icon: ChartNoAxesCombined },

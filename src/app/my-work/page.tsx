@@ -10,7 +10,6 @@ import {
   Inbox,
   MessageSquare,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -109,22 +108,14 @@ export default function MyWorkPage() {
             : 'Manage your active drafts, rework rejected items via 1-click clone, and verify checklist gates.'
         }
         actions={
-          <>
-            <Link href="/templates">
-              <Button variant="secondary" size="sm">
-                <Sparkles className="size-3.5" />
-                Use Blueprint
+          actor?.role === 'Creator' ? (
+            <Link href="/requests/new">
+              <Button size="sm">
+                <FilePlus2 className="size-3.5" />
+                New Request
               </Button>
             </Link>
-            {actor?.role === 'Creator' && (
-              <Link href="/requests/new">
-                <Button size="sm">
-                  <FilePlus2 className="size-3.5" />
-                  New Request
-                </Button>
-              </Link>
-            )}
-          </>
+          ) : undefined
         }
       />
 
