@@ -97,13 +97,13 @@ export function Field({
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('card-elevated rounded-xl border border-line bg-surface p-5', className)}>{children}</div>;
+  return <div className={cx('rounded-lg border border-line bg-surface p-5', className)}>{children}</div>;
 }
 
 export type Tone = 'neutral' | 'accent' | 'ok' | 'warn' | 'danger' | 'gold';
 const TONE: Record<Tone, string> = {
   neutral: 'bg-surface-2 text-muted border-line',
-  accent: 'bg-accent-soft text-accent border-accent/20',
+  accent: 'bg-accent-soft text-accent border-accent/25',
   ok: 'bg-ok-soft text-ok border-ok/25',
   warn: 'bg-warn-soft text-warn border-warn/25',
   danger: 'bg-danger-soft text-danger border-danger/25',
@@ -112,7 +112,7 @@ const TONE: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
   return (
-    <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', TONE[tone], className)}>
+    <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-medium', TONE[tone], className)}>
       {children}
     </span>
   );
@@ -157,7 +157,7 @@ export function PageHeader({
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="card-elevated overflow-x-auto rounded-xl border border-line bg-surface">
+    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
   );
@@ -168,7 +168,7 @@ export function Th({ className, children, ...rest }: ThHTMLAttributes<HTMLTableC
     <th
       {...rest}
       className={cx(
-        'border-b border-line bg-surface-2/70 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted',
+        'border-b border-line bg-surface-2/60 px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-muted',
         className,
       )}
     >
@@ -179,7 +179,7 @@ export function Th({ className, children, ...rest }: ThHTMLAttributes<HTMLTableC
 
 export function Td({ className, children, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td {...rest} className={cx('border-b border-line/60 px-4 py-3 align-middle', className)}>
+    <td {...rest} className={cx('border-b border-line/70 px-4 py-3 align-middle', className)}>
       {children}
     </td>
   );
@@ -198,13 +198,26 @@ export function StatCard({
   tone?: Tone;
   icon?: ReactNode;
 }) {
+  const dotColor =
+    tone === 'ok'
+      ? 'bg-ok'
+      : tone === 'danger'
+        ? 'bg-danger'
+        : tone === 'warn' || tone === 'gold'
+          ? 'bg-warn'
+          : tone === 'accent'
+            ? 'bg-accent'
+            : 'bg-muted';
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted">{label}</span>
-        {icon && <span className={cx('rounded-lg border p-1.5', TONE[tone])}>{icon}</span>}
+        <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-muted">
+          <span className={cx('size-1.5 rounded-full', dotColor)} />
+          {label}
+        </span>
+        {icon && <span className="text-muted/70">{icon}</span>}
       </div>
-      <div className="mt-2 text-2xl font-bold tracking-tight tabular-nums text-ink">{value}</div>
+      <div className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-ink">{value}</div>
       {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
     </Card>
   );

@@ -3,58 +3,58 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Warm Terracotta, Coral & Apricot Peach Portfolio Palette:
- * Airy Warm Peach-Ivory canvas (#fdf6f1), crisp White cards (#ffffff),
- * Espresso Rust ink (#2b1610), Deep Terracotta (#9e3e22),
- * Coral-Apricot primary gradient (#c6623a -> #ee986c), and Soft Apricot tint (#fde4d4).
+ * Quiet Enterprise Architectural Palette (Linear / Ramp / Vercel / Stripe craft):
+ * 92% crisp monochrome surfaces (#ffffff canvas, #f6f6f8 rail, #e4e4e7 1px hairlines,
+ * #09090b obsidian ink, #71717a muted zinc), solid #18181b primary actions,
+ * and restrained Burnt Terracotta (#c2410c) reserved strictly for active signal focus.
  */
 :root {
-  --bg: #fdf6f1;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #fbeae0;
-  --ink: #2b1610;
-  --muted: #785347;
-  --line: #ebd1c2;
-  --primary: #b8522e;
+  --surface-2: #f6f6f8;
+  --ink: #09090b;
+  --muted: #71717a;
+  --line: #e4e4e7;
+  --primary: #18181b;
   --primary-fg: #ffffff;
-  --primary-soft: #fde4d4;
-  --accent: #9e3e22;
-  --accent-soft: #fce8dc;
-  --gold: #d97a4b;
-  --gold-soft: #fde4d4;
-  --gold-ink: #8f3822;
+  --primary-soft: #f4f4f5;
+  --accent: #c2410c;
+  --accent-soft: #fff7ed;
+  --gold: #b45309;
+  --gold-soft: #fffbeb;
+  --gold-ink: #92400e;
   --ok: #15803d;
-  --ok-soft: #e6f6ec;
+  --ok-soft: #f0fdf4;
   --warn: #b45309;
-  --warn-soft: #fef3c7;
-  --danger: #b91c1c;
-  --danger-soft: #fee2e2;
-  --elevated-shadow: 0 2px 6px -1px rgb(143 56 34 / 0.07), 0 1px 3px 0 rgb(143 56 34 / 0.04);
+  --warn-soft: #fffbeb;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+  --elevated-shadow: none;
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #170d0a;
-  --surface: #231511;
-  --surface-2: #321e18;
-  --ink: #faeee8;
-  --muted: #c7a295;
-  --line: #492d24;
-  --primary: #e88358;
-  --primary-fg: #1c0f0b;
-  --primary-soft: #3f2017;
-  --accent: #f3a67f;
-  --accent-soft: #3f2017;
-  --gold: #f3a67f;
-  --gold-soft: #3f2017;
-  --gold-ink: #fde4d4;
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #27272a;
+  --primary: #fafafa;
+  --primary-fg: #09090b;
+  --primary-soft: #27272a;
+  --accent: #fb923c;
+  --accent-soft: #2c1608;
+  --gold: #f59e0b;
+  --gold-soft: #2e1a05;
+  --gold-ink: #fde68a;
   --ok: #4ade80;
-  --ok-soft: #103820;
+  --ok-soft: #052e16;
   --warn: #fbbf24;
-  --warn-soft: #422706;
+  --warn-soft: #2e1a05;
   --danger: #f87171;
-  --danger-soft: #450a0a;
-  --elevated-shadow: 0 2px 6px 0 rgb(0 0 0 / 0.45);
+  --danger-soft: #3b0a0a;
+  --elevated-shadow: none;
   color-scheme: dark;
 }
 
@@ -80,7 +80,7 @@
   --warn-soft: #fffbeb;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
-  --elevated-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --elevated-shadow: none;
 }
 
 @theme inline {
@@ -134,26 +134,18 @@ body {
 }
 
 .btn-teal-primary {
-  background: linear-gradient(135deg, #b8522e 0%, #d47147 55%, #ee986c 100%);
-  color: #ffffff;
-}
-[data-theme='dark'] .btn-teal-primary {
-  background: linear-gradient(135deg, #d47147 0%, #f3a67f 100%);
-  color: #1c0f0b;
-}
-[data-classic='true']:not([data-theme='dark']) .btn-teal-primary {
   background: var(--primary);
   color: var(--primary-fg);
 }
 
 .drawer-in {
-  animation: drawer-slide 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: drawer-slide 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes drawer-slide {
   from {
     opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(20px);
   }
   to {
     opacity: 1;
@@ -162,13 +154,13 @@ body {
 }
 
 .modal-in {
-  animation: modal-pop 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modal-pop 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes modal-pop {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(-4px);
+    transform: scale(0.98) translateY(-3px);
   }
   to {
     opacity: 1;
@@ -177,7 +169,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #c6623a;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -199,7 +191,7 @@ body {
     color: #000000 !important;
   }
   .print-sheet {
-    border: 2px double #8f3822 !important;
+    border: 2px double #09090b !important;
     box-shadow: none !important;
     padding: 20px !important;
   }
